@@ -91,6 +91,15 @@
     .btn-pub:hover { background: #10b981; }
     .btn-pub:active { box-shadow: 0 1px 0 #059669; }
 
+    .btn-private {
+      background: #64748b;
+      border-color: #475569;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #334155;
+    }
+    .btn-private:hover { background: #475569; }
+    .btn-private:active { box-shadow: 0 1px 0 #334155; }
+
     .btn-pink {
       background: #f472b6;
       border-color: #ec4899;
@@ -274,18 +283,61 @@
       box-shadow: 0 2px 0 #e11d48;
     }
 
-    /* マイ作品リスト */
+    /* マイ作品リスト & アクセス解析バッジ */
     .my-item {
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px;
+      border: 2px solid #fbcfe8;
+      border-radius: 18px;
+      padding: 13px;
       margin-bottom: 10px;
-      background: #ffffff;
+      background: #fffdfd;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .my-item-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       flex-wrap: wrap;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .stat-box {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .status-pill.pub {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-pill.priv {
+      background: #e2e8f0;
+      color: #334155;
     }
 
     .tpl-list {
@@ -352,6 +404,10 @@
       display: grid;
       gap: 10px;
     }
+    .publish-options.private-mode {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
     .check-label {
       display: flex;
       align-items: center;
@@ -360,6 +416,15 @@
       font-weight: 800;
       color: #0f172a;
       cursor: pointer;
+    }
+    .visibility-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #059669;
+      margin-top: -4px;
+    }
+    .visibility-hint.private {
+      color: #475569;
     }
     .ai-tip {
       background: #fdf4ff;
@@ -578,20 +643,39 @@
       color: #be185d;
     }
 
-    /* 独立ページ（?p=ID）でのフローティングショートカット案内バー */
+    /* 独立ページ（?p=ID）でのフローティング操作ボタン（左下：広場へ戻る / 右下：ホームに追加） */
+    .standalone-back-fab {
+      position: fixed;
+      left: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #f472b6;
+      color: #db2777;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
     .standalone-shortcut-fab {
       position: fixed;
       right: 12px;
       bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 40;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.9);
       border: 2px solid #facc15;
       color: #854d0e;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       backdrop-filter: blur(6px);
     }
 
@@ -626,6 +710,7 @@
       class="viewer-full hide"
       allow="microphone; camera; autoplay"
     ></iframe>
+    <a id="standaloneBackBtn" class="standalone-back-fab hide" href="./">🏠 誰プロ広場へ</a>
     <button id="standaloneShortcutBtn" type="button" class="standalone-shortcut-fab hide">📲 ホームに追加</button>
   </div>
 
@@ -634,7 +719,7 @@
       <div class="title-logo" id="headerTitle">✨ 誰プロ</div>
       <div class="btn-row" id="editorHeaderActions">
         <button id="runCodeBtn" type="button" class="btn-run">▶ 実行</button>
-        <button id="publishCodeBtn" type="button" class="btn-pub">🚀 公開する</button>
+        <button id="publishCodeBtn" type="button" class="btn-pub">🚀 広場に公開する</button>
       </div>
     </header>
 
@@ -677,7 +762,7 @@
       <!-- ② 作る・投稿 -->
       <section id="createSection" class="hide">
         <div id="shareBox" class="share-box">
-          <strong>🎉 ページを保存しました！</strong>
+          <strong id="shareBoxHeading">🎉 ページを保存しました！</strong>
 
           <div class="url-block">
             <span class="url-label">① 友だちに教える「見る用URL」（独立したWebページとして開きます）</span>
@@ -693,6 +778,24 @@
             <div class="share-row">
               <input id="editUrlInput" class="share-url" type="text" readonly />
               <button id="copyEditBtn" type="button">コピー</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="editingStatsBanner" class="card hide" style="padding:12px 16px;">
+          <div style="font-size:0.8rem; font-weight:800; color:#9d174d; margin-bottom:8px;">📊 この作品の利用状況（リアルタイム集計）</div>
+          <div class="stats-bar">
+            <div class="stat-box">
+              <span class="stat-num" id="editStatPlays">0</span>
+              <span class="stat-lbl">▶ 開かれた数</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="editStatShortcuts">0</span>
+              <span class="stat-lbl">📲 ホーム追加/起動</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="editStatLikes">0</span>
+              <span class="stat-lbl">❤️ いいね</span>
             </div>
           </div>
         </div>
@@ -717,11 +820,14 @@
             <input id="authorInput" class="input-box" type="text" placeholder="作った人（ニックネーム・任意）" />
           </div>
 
-          <div class="publish-options">
+          <div id="publishOptionsBox" class="publish-options">
             <label class="check-label">
               <input id="isPublicCheck" type="checkbox" checked />
               <span>「みんなの広場」に公開して、みんなに遊んでもらう</span>
             </label>
+            <div id="visibilityHint" class="visibility-hint">
+              🌐 ON：「みんなの広場」の一覧に掲載され、誰でも遊べます。
+            </div>
             <div class="meta-grid" style="margin-bottom:0;">
               <select id="categorySelect" class="sort-select" style="width:100%;">
                 <option value="ゲーム">ジャンル：ゲーム</option>
@@ -732,7 +838,7 @@
               <input id="descInput" class="input-box" type="text" placeholder="ひとこと説明（広場に表示されます）" />
             </div>
             <div>
-              <span style="font-size:0.78rem; font-weight:800; color:#475569;">🖼️ 広場のサムネイル＆アプリアイコン画像（任意）</span>
+              <span style="font-size:0.78rem; font-weight:800; color:#475569;">🖼️ サムネイル＆ホーム画面アプリアイコン画像（任意）</span>
               <div class="media-flex" style="margin-top:4px;">
                 <input id="thumbPicker" type="file" accept="image/*" />
                 <button id="clearThumbBtn" type="button">クリア</button>
@@ -778,11 +884,14 @@
       <!-- ③ マイ作品 -->
       <section id="mySection" class="card hide">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <strong style="color:#9d174d; font-size:0.95rem;">📂 このスマホに保存された自分の作品</strong>
-          <button id="newDraftBtn" type="button" class="btn-pub">＋ 新しく作る</button>
+          <strong style="color:#9d174d; font-size:0.95rem;">📂 自分の作品＆利用状況レポート</strong>
+          <div style="display:flex; gap:8px;">
+            <button id="refreshMyStatsBtn" type="button">🔄 数字を更新</button>
+            <button id="newDraftBtn" type="button" class="btn-pub">＋ 新しく作る</button>
+          </div>
         </div>
         <p style="font-size:0.8rem; color:#64748b; font-weight:700; margin-top:0;">
-          このブラウザで作成した作品の「修正用URL」を自動保存しています。タップするとすぐ編集画面を開けます。
+          作成した作品の「開かれた数」「ホーム画面に追加・起動された数」「いいね数」を確認できます。
         </p>
         <div id="myWorksList"></div>
       </section>
@@ -863,15 +972,14 @@
     const COL = "darepro_pages";
     const MY_WORKS_KEY = "darepro_my_works_v1";
     const LIKED_KEY = "darepro_liked_ids_v1";
+    const SHORTCUT_TRACKED_KEY = "darepro_shortcut_tracked_v1";
 
-    // Android Chrome の PWA インストールイベント保持
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
     });
 
-    // デフォルトアイコン生成（サムネイル未設定時用）
     function makeDefaultIconDataUrl(titleText = "誰") {
       try {
         const canvas = document.createElement("canvas");
@@ -895,7 +1003,6 @@
       }
     }
 
-    // 動的PWA Manifest & Apple Touch Icon 設定（iOS / Android両対応）
     function applyDynamicAppMetadata({ name, startUrl, iconUrl }) {
       try {
         const finalIcon = iconUrl || makeDefaultIconDataUrl(name);
@@ -936,6 +1043,19 @@
         }
         manifestLink.href = URL.createObjectURL(mBlob);
       } catch {}
+    }
+
+    async function recordShortcutMetric(pageId) {
+      if (!pageId) return;
+      try {
+        const tracked = new Set(JSON.parse(localStorage.getItem(SHORTCUT_TRACKED_KEY) || "[]"));
+        if (tracked.has(pageId)) return;
+        tracked.add(pageId);
+        localStorage.setItem(SHORTCUT_TRACKED_KEY, JSON.stringify([...tracked]));
+        await updateDoc(doc(db, COL, pageId), { shortcuts: increment(1) });
+      } catch (e) {
+        console.warn("ショートカット数更新エラー:", e);
+      }
     }
 
     const TPLS = {
@@ -1067,6 +1187,7 @@
     let activeSort = "new";
     let currentModalItem = null;
     let currentStandaloneItem = null;
+    let currentGuideItem = null;
 
     const blobUrlMap = new WeakMap();
 
@@ -1076,6 +1197,7 @@
     const editorHeaderActions = document.getElementById("editorHeaderActions");
     const vStatus = document.getElementById("vStatus");
     const vFrame = document.getElementById("vFrame");
+    const standaloneBackBtn = document.getElementById("standaloneBackBtn");
     const standaloneShortcutBtn = document.getElementById("standaloneShortcutBtn");
 
     const navHubBtn = document.getElementById("navHubBtn");
@@ -1092,17 +1214,25 @@
 
     const pageTitleInput = document.getElementById("pageTitleInput");
     const authorInput = document.getElementById("authorInput");
+    const publishOptionsBox = document.getElementById("publishOptionsBox");
     const isPublicCheck = document.getElementById("isPublicCheck");
+    const visibilityHint = document.getElementById("visibilityHint");
     const categorySelect = document.getElementById("categorySelect");
     const descInput = document.getElementById("descInput");
     const thumbPicker = document.getElementById("thumbPicker");
     const clearThumbBtn = document.getElementById("clearThumbBtn");
     const thumbStatus = document.getElementById("thumbStatus");
 
+    const editingStatsBanner = document.getElementById("editingStatsBanner");
+    const editStatPlays = document.getElementById("editStatPlays");
+    const editStatShortcuts = document.getElementById("editStatShortcuts");
+    const editStatLikes = document.getElementById("editStatLikes");
+
     const codeInput = document.getElementById("codeInput");
     const previewIframe = document.getElementById("previewIframe");
     const msgBox = document.getElementById("msgBox");
     const shareBox = document.getElementById("shareBox");
+    const shareBoxHeading = document.getElementById("shareBoxHeading");
     const viewUrlInput = document.getElementById("viewUrlInput");
     const editUrlInput = document.getElementById("editUrlInput");
     const copyViewBtn = document.getElementById("copyViewBtn");
@@ -1124,6 +1254,7 @@
     const assetList = document.getElementById("assetList");
 
     const myWorksList = document.getElementById("myWorksList");
+    const refreshMyStatsBtn = document.getElementById("refreshMyStatsBtn");
     const newDraftBtn = document.getElementById("newDraftBtn");
 
     const playModal = document.getElementById("playModal");
@@ -1147,6 +1278,26 @@
 
     function setMsg(t) { msgBox.textContent = t; }
 
+    function syncPublishButtonUI() {
+      const pub = !!isPublicCheck.checked;
+      publishOptionsBox.classList.toggle("private-mode", !pub);
+      visibilityHint.classList.toggle("private", !pub);
+      visibilityHint.textContent = pub
+        ? "🌐 ON：「みんなの広場」の一覧に掲載され、誰でも遊べます。"
+        : "🔒 OFF：広場には載りません。URLを知っている人だけが開けます。";
+
+      publishCodeBtn.classList.toggle("btn-pub", pub);
+      publishCodeBtn.classList.toggle("btn-private", !pub);
+
+      if (pub) {
+        publishCodeBtn.textContent = isOwnerEditing ? "💾 上書き公開" : "🚀 広場に公開する";
+      } else {
+        publishCodeBtn.textContent = isOwnerEditing ? "🔒 限定で上書き保存" : "🔒 限定公開で保存";
+      }
+    }
+
+    isPublicCheck.addEventListener("change", syncPublishButtonUI);
+
     function setFrameHtmlViaBlob(iframeEl, htmlString) {
       const prevUrl = blobUrlMap.get(iframeEl);
       if (prevUrl) {
@@ -1157,6 +1308,12 @@
       const url = URL.createObjectURL(blob);
       blobUrlMap.set(iframeEl, url);
       iframeEl.src = url;
+    }
+
+    function buildHubUrl() {
+      const u = new URL(location.href);
+      u.search = "";
+      return u.toString();
     }
 
     function buildViewUrl(id, extraParams = {}) {
@@ -1177,8 +1334,8 @@
       return u.toString();
     }
 
-    // ショートカット追加ガイドモーダルを開く（iOS / Android両対応）
     function openShortcutGuide(item, alreadyOnStandalone = false) {
+      currentGuideItem = item;
       const title = item?.title || "誰プロ";
       const targetUrl = item?.id ? buildViewUrl(item.id) : location.href;
       const guideUrl = item?.id ? buildViewUrl(item.id, { shortcut: "1" }) : targetUrl;
@@ -1196,14 +1353,12 @@
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
       const isAndroid = /Android/i.test(ua);
 
-      // Androidのワンタップインストールプロンプトが使える場合
       if (deferredInstallPrompt && (alreadyOnStandalone || !item?.id)) {
         guideAndroidInstallBox.classList.remove("hide");
       } else {
         guideAndroidInstallBox.classList.add("hide");
       }
 
-      // すでに作品の専用ページ（?p=ID）を開いている場合はステップ①を隠す
       if (alreadyOnStandalone || !item?.id) {
         guideStandaloneLinkBox.classList.add("hide");
       } else {
@@ -1211,7 +1366,6 @@
         guideOpenDedicatedBtn.href = guideUrl;
       }
 
-      // OSに応じて強調表示を切り替え（両方見れるように残しつつ該当OSを強調）
       guideIosStep.style.border = isIOS ? "2px solid #f472b6" : "1px solid #fbcfe8";
       guideAndroidStep.style.border = isAndroid ? "2px solid #34d399" : "1px solid #a7f3d0";
 
@@ -1222,7 +1376,10 @@
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       try {
-        await deferredInstallPrompt.userChoice;
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === "accepted" && currentGuideItem?.id) {
+          recordShortcutMetric(currentGuideItem.id);
+        }
       } catch {}
       deferredInstallPrompt = null;
       guideAndroidInstallBox.classList.add("hide");
@@ -1404,7 +1561,7 @@
       editorHeaderActions.classList.toggle("hide", sec !== "create");
 
       if (sec === "hub") loadHubItems();
-      if (sec === "my") renderMyWorks();
+      if (sec === "my") renderMyWorksWithStats();
     }
 
     function switchPreviewTab(mode) {
@@ -1601,32 +1758,73 @@
       currentModalItem = null;
     });
 
-    function renderMyWorks() {
+    async function renderMyWorksWithStats() {
       const works = getMyWorks();
       if (!works.length) {
         myWorksList.innerHTML = "<div class='status-only'>まだこの端末に保存された作品はありません。「✏️ 作る・投稿」から公開すると自動で並びます。</div>";
         return;
       }
+
+      myWorksList.innerHTML = "<div class='status-only'>利用状況を読み込み中...</div>";
+
+      const enriched = await Promise.all(
+        works.map(async (w) => {
+          try {
+            const snap = await getDoc(doc(db, COL, w.id));
+            if (snap.exists()) {
+              const d = snap.data();
+              return {
+                ...w,
+                title: d.title || w.title,
+                category: d.category || w.category,
+                isPublic: d.isPublic === true,
+                plays: d.plays || 0,
+                shortcuts: d.shortcuts || 0,
+                likes: d.likes || 0
+              };
+            }
+          } catch {}
+          return { ...w, plays: 0, shortcuts: 0, likes: 0 };
+        })
+      );
+
       myWorksList.innerHTML = "";
-      works.forEach((w) => {
+      enriched.forEach((w) => {
         const row = document.createElement("div");
         row.className = "my-item";
+
+        const top = document.createElement("div");
+        top.className = "my-item-top";
 
         const info = document.createElement("div");
         const t = document.createElement("div");
         t.style.fontWeight = "800";
+        t.style.fontSize = "0.98rem";
         t.style.color = "#1e293b";
         t.textContent = w.title || "無題";
+
         const sub = document.createElement("div");
         sub.style.fontSize = "0.76rem";
         sub.style.color = "#64748b";
         sub.style.fontWeight = "700";
-        sub.textContent = `${w.category || "ゲーム"} ・ ID: ${w.id} ・ ${w.isPublic ? "広場公開中" : "URL限定"}`;
+        sub.style.marginTop = "4px";
+        sub.style.display = "flex";
+        sub.style.gap = "6px";
+        sub.style.alignItems = "center";
+        sub.style.flexWrap = "wrap";
+
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + (w.isPublic ? "pub" : "priv");
+        pill.textContent = w.isPublic ? "🌐 広場公開中" : "🔒 URL限定";
+
+        const metaText = document.createElement("span");
+        metaText.textContent = `${w.category || "ゲーム"} ・ ID: ${w.id}`;
+        sub.append(pill, metaText);
         info.append(t, sub);
 
         const btns = document.createElement("div");
         btns.style.display = "flex";
-        btns.style.gap = "8px";
+        btns.style.gap = "6px";
         btns.style.flexWrap = "wrap";
 
         const viewA = document.createElement("a");
@@ -1651,10 +1849,31 @@
         });
 
         btns.append(viewA, scBtn, editBtn);
-        row.append(info, btns);
+        top.append(info, btns);
+
+        const statsBar = document.createElement("div");
+        statsBar.className = "stats-bar";
+        statsBar.innerHTML = `
+          <div class="stat-box">
+            <span class="stat-num">${w.plays}</span>
+            <span class="stat-lbl">▶ 開かれた数</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num">${w.shortcuts}</span>
+            <span class="stat-lbl">📲 ホーム追加/起動</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num">${w.likes}</span>
+            <span class="stat-lbl">❤️ いいね</span>
+          </div>
+        `;
+
+        row.append(top, statsBar);
         myWorksList.appendChild(row);
       });
     }
+
+    refreshMyStatsBtn.addEventListener("click", () => renderMyWorksWithStats());
 
     function makeId(len = 6) {
       const chars = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -1781,8 +2000,10 @@
       currentAssetsMap = {};
       thumbStatus.textContent = "未設定";
       headerTitle.textContent = "✨ 誰プロ";
-      publishCodeBtn.textContent = "🚀 公開する";
+      isPublicCheck.checked = true;
+      syncPublishButtonUI();
       shareBox.classList.remove("show");
+      editingStatsBanner.classList.add("hide");
       pageTitleInput.value = TPLS.card.title;
       descInput.value = TPLS.card.desc;
       codeInput.value = TPLS.card.html;
@@ -1839,7 +2060,7 @@
         activeEditKey = key;
         isOwnerEditing = true;
         headerTitle.textContent = "誰プロ（自分のページを修正中）";
-        publishCodeBtn.textContent = "💾 上書き保存";
+        syncPublishButtonUI();
         updateView();
 
         saveMyWork({ id, editKey: key, title, category, isPublic, thumb: currentThumbDataUrl || "" });
@@ -1849,17 +2070,20 @@
         viewUrlInput.value = vUrl;
         openViewLink.href = vUrl;
         editUrlInput.value = eUrl;
+        shareBoxHeading.textContent = isPublic
+          ? "🎉 広場に公開＆保存しました！"
+          : "🔒 限定公開として保存しました！（広場には載りません）";
         shareBox.classList.add("show");
 
         setMsg(isPublic
           ? "保存して「みんなの広場」に公開しました！"
-          : "保存しました！同じ「見る用URL」のまま中身が更新されます。");
+          : "限定公開として保存しました！URLを知っている人だけが開けます。");
       } catch (e) {
         console.error(e);
         setMsg("保存に失敗しました。Firestoreの設定を確認してください。");
       } finally {
         publishCodeBtn.disabled = false;
-        publishCodeBtn.textContent = isOwnerEditing ? "💾 上書き保存" : "🚀 公開する";
+        syncPublishButtonUI();
       }
     });
 
@@ -1867,7 +2091,10 @@
     copyEditBtn.addEventListener("click", () => copyText(editUrlInput.value, copyEditBtn, "コピー"));
 
     standaloneShortcutBtn.addEventListener("click", () => {
-      if (currentStandaloneItem) openShortcutGuide(currentStandaloneItem, true);
+      if (currentStandaloneItem) {
+        recordShortcutMetric(currentStandaloneItem.id);
+        openShortcutGuide(currentStandaloneItem, true);
+      }
     });
 
     function showStandaloneError(message) {
@@ -1877,6 +2104,8 @@
       vFrame.classList.add("hide");
       vStatus.classList.remove("hide");
       vStatus.textContent = message;
+      standaloneBackBtn.href = buildHubUrl();
+      standaloneBackBtn.classList.remove("hide");
     }
 
     async function showStandalonePage(pageId, data) {
@@ -1890,22 +2119,27 @@
       document.title = pageTitle;
       currentStandaloneItem = { id: pageId, ...data };
 
-      // 個別ページ専用のPWAアイコン＆タイトルをセット（ホーム画面追加時に個別アプリ化する）
+      // 左下に「誰プロ広場へ」戻るボタンを常設
+      standaloneBackBtn.href = buildHubUrl();
+      standaloneBackBtn.classList.remove("hide");
+
       applyDynamicAppMetadata({
         name: pageTitle,
         startUrl: buildViewUrl(pageId),
         iconUrl: data.thumb || ""
       });
 
-      // ホーム画面から既にスタンドアロン起動中なら右下の「ホームに追加」ボタンは隠す
       const isAlreadyInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       if (!isAlreadyInstalled) {
         standaloneShortcutBtn.classList.remove("hide");
+      } else {
+        recordShortcutMetric(pageId);
       }
 
       setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId, data.assets || {}));
 
       if (shortcutGuideParam === "1") {
+        recordShortcutMetric(pageId);
         openShortcutGuide(currentStandaloneItem, true);
       }
 
@@ -1940,16 +2174,22 @@
             activeEditKey = d.editKey;
             isOwnerEditing = true;
             headerTitle.textContent = "誰プロ（自分のページを修正中）";
-            publishCodeBtn.textContent = "💾 上書き保存";
 
             pageTitleInput.value = d.title || "無題";
             authorInput.value = d.author || "";
-            isPublicCheck.checked = d.isPublic !== false;
+            isPublicCheck.checked = d.isPublic === true;
+            syncPublishButtonUI();
+
             categorySelect.value = d.category || "ゲーム";
             descInput.value = d.desc || "";
             codeInput.value = d.code;
             currentThumbDataUrl = d.thumb || "";
             thumbStatus.textContent = currentThumbDataUrl ? "設定済み" : "未設定";
+
+            editStatPlays.textContent = d.plays || 0;
+            editStatShortcuts.textContent = d.shortcuts || 0;
+            editStatLikes.textContent = d.likes || 0;
+            editingStatsBanner.classList.remove("hide");
 
             currentAssetsMap = {};
             Object.entries(d.assets || {}).forEach(([k, dataUrl]) => {
@@ -1967,7 +2207,7 @@
               editKey: d.editKey,
               title: d.title || "無題",
               category: d.category || "ゲーム",
-              isPublic: d.isPublic !== false,
+              isPublic: d.isPublic === true,
               thumb: d.thumb || ""
             });
 
@@ -1980,7 +2220,7 @@
 
             applyDynamicAppMetadata({ name: "誰プロ", startUrl: location.pathname, iconUrl: "" });
             switchMainSection("create");
-            setMsg("自分のページを読み込みました！修正して「💾 上書き保存」を押すと反映されます。");
+            setMsg("自分のページを読み込みました！修正して保存ボタンを押すと反映されます。");
             return;
           }
 
@@ -2000,6 +2240,7 @@
       pageTitleInput.value = TPLS.card.title;
       descInput.value = TPLS.card.desc;
       codeInput.value = TPLS.card.html;
+      syncPublishButtonUI();
       renderAssetChips();
       updateView();
       switchMainSection("hub");
