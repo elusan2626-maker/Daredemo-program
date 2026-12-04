@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta id="appleAppTitleMeta" name="apple-mobile-web-app-title" content="誰プロ" />
   <meta name="theme-color" content="#db2777" />
   <title>誰でもプログラマー（誰プロ）</title>
   <style>
@@ -97,6 +98,16 @@
       box-shadow: 0 3px 0 #db2777;
     }
     .btn-pink:hover { background: #ec4899; }
+
+    .btn-shortcut {
+      background: #fefce8;
+      border-color: #fde047;
+      color: #854d0e;
+      box-shadow: 0 2px 0 #facc15;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+    .btn-shortcut:hover { background: #fef9c3; }
 
     .wrap {
       max-width: 1120px;
@@ -210,7 +221,7 @@
       font-size: 1rem;
       font-weight: 800;
       color: #1e293b;
-      margin: 0 0 4px;
+      margin: 8px 0 4px;
     }
     .game-meta {
       font-size: 0.76rem;
@@ -242,10 +253,11 @@
     }
     .game-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
     .like-btn {
       padding: 7px 11px;
@@ -491,7 +503,7 @@
       color: #334155;
     }
 
-    /* 広場から遊ぶモーダル */
+    /* 広場プレイヤーモーダル */
     .play-modal {
       position: fixed;
       inset: 0;
@@ -527,6 +539,62 @@
       border-radius: 0 0 16px 16px;
     }
 
+    /* ショートカット追加ガイドモーダル */
+    .guide-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .guide-card {
+      background: #ffffff;
+      border: 3px solid #f472b6;
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .guide-card h3 {
+      margin: 0 0 10px;
+      color: #db2777;
+      font-size: 1.08rem;
+    }
+    .guide-step {
+      background: #fdf2f8;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      font-weight: 700;
+      color: #334155;
+    }
+    .guide-step strong {
+      color: #be185d;
+    }
+
+    /* 独立ページ（?p=ID）でのフローティングショートカット案内バー */
+    .standalone-shortcut-fab {
+      position: fixed;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #facc15;
+      color: #854d0e;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(6px);
+    }
+
     #viewerScreen {
       width: 100vw;
       height: 100dvh;
@@ -558,6 +626,7 @@
       class="viewer-full hide"
       allow="microphone; camera; autoplay"
     ></iframe>
+    <button id="standaloneShortcutBtn" type="button" class="standalone-shortcut-fab hide">📲 ホームに追加</button>
   </div>
 
   <div id="appScreen" class="hide">
@@ -663,7 +732,7 @@
               <input id="descInput" class="input-box" type="text" placeholder="ひとこと説明（広場に表示されます）" />
             </div>
             <div>
-              <span style="font-size:0.78rem; font-weight:800; color:#475569;">🖼️ 広場のサムネイル画像（任意・未選択なら自動カード）</span>
+              <span style="font-size:0.78rem; font-weight:800; color:#475569;">🖼️ 広場のサムネイル＆アプリアイコン画像（任意）</span>
               <div class="media-flex" style="margin-top:4px;">
                 <input id="thumbPicker" type="file" accept="image/*" />
                 <button id="clearThumbBtn" type="button">クリア</button>
@@ -724,12 +793,52 @@
   <div id="playModal" class="play-modal hide">
     <div class="play-modal-bar">
       <div id="playModalTitle" class="play-modal-title">作品名</div>
-      <div style="display:flex; gap:8px; flex-shrink:0;">
-        <a id="playModalStandaloneLink" class="link-btn" target="_blank" rel="noopener" style="padding:6px 11px; font-size:0.78rem;">別タブで開く</a>
+      <div style="display:flex; gap:6px; flex-shrink:0; align-items:center;">
+        <button id="playModalShortcutBtn" type="button" class="btn-shortcut">📲 ホーム追加</button>
+        <a id="playModalStandaloneLink" class="link-btn" target="_blank" rel="noopener" style="padding:6px 11px; font-size:0.78rem;">別タブ</a>
         <button id="closePlayModalBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">✕ 閉じる</button>
       </div>
     </div>
     <iframe id="playModalFrame" class="play-modal-frame" allow="microphone; camera; autoplay"></iframe>
+  </div>
+
+  <!-- スマホのホーム画面ショートカット追加ガイドモーダル -->
+  <div id="shortcutGuideModal" class="guide-modal hide">
+    <div class="guide-card">
+      <h3 id="guideModalTitle">📲 スマホのホーム画面に追加</h3>
+      <p id="guideModalDesc" style="font-size:0.83rem; color:#475569; font-weight:700; margin-top:0;">
+        この作品をアプリのようにホーム画面から1タップで開けるようにします。
+      </p>
+
+      <div id="guideAndroidInstallBox" class="guide-step hide" style="background:#ecfdf5; border:2px solid #6ee7b7;">
+        <strong>Android（ワンタップ追加）：</strong><br />
+        下のボタンを押すと、そのままホーム画面にアプリとして追加できます！
+        <div style="margin-top:8px;">
+          <button id="triggerNativeInstallBtn" type="button" class="btn-pub" style="width:100%;">📲 今すぐホーム画面に追加する</button>
+        </div>
+      </div>
+
+      <div id="guideStandaloneLinkBox" class="guide-step" style="background:#eff6ff; border:2px solid #93c5fd;">
+        <strong>ステップ①：この作品の専用ページを開く</strong><br />
+        広場一覧のURLではなく、作品専用のURLを開いた状態で追加すると、アプリアイコンから直接その作品が起動します。
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <a id="guideOpenDedicatedBtn" class="btn-run link-btn" style="flex:1;">🚀 専用ページを開く</a>
+          <button id="guideCopyDedicatedBtn" type="button">URLコピー</button>
+        </div>
+      </div>
+
+      <div id="guideIosStep" class="guide-step">
+        <strong>🍎 iPhone（Safari）の場合：</strong><br />
+        専用ページを開いたら、画面下の<strong>「共有ボタン（□に↑）」</strong>（または右下の「…」メニュー）→<strong>「ホーム画面に追加」</strong>をタップしてください。
+      </div>
+
+      <div id="guideAndroidStep" class="guide-step">
+        <strong>🤖 Android（Chrome）の場合：</strong><br />
+        専用ページを開いたら、右上の<strong>「︙（メニュー）」</strong>→<strong>「ホーム画面に追加」</strong>（または「アプリをインストール」）をタップしてください。
+      </div>
+
+      <button id="closeGuideModalBtn" type="button" style="width:100%; margin-top:4px;">閉じる</button>
+    </div>
   </div>
 
   <script type="module">
@@ -738,24 +847,6 @@
       getFirestore, doc, setDoc, getDoc, getDocs, updateDoc,
       collection, query, where, increment, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // PWA用 Manifest を動的登録（ホーム画面追加でアプリ化）
-    try {
-      const manifest = {
-        name: "誰でもプログラマー（誰プロ）",
-        short_name: "誰プロ",
-        start_url: location.pathname,
-        display: "standalone",
-        background_color: "#fff7ed",
-        theme_color: "#db2777",
-        icons: []
-      };
-      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(link);
-    } catch {}
 
     const firebaseConfig = {
       apiKey: "AIzaSyDMFcak07d3Yv1OCrWS-Src_EELS-k61PE",
@@ -772,6 +863,80 @@
     const COL = "darepro_pages";
     const MY_WORKS_KEY = "darepro_my_works_v1";
     const LIKED_KEY = "darepro_liked_ids_v1";
+
+    // Android Chrome の PWA インストールイベント保持
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    // デフォルトアイコン生成（サムネイル未設定時用）
+    function makeDefaultIconDataUrl(titleText = "誰") {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, "#f472b6");
+        grad.addColorStop(1, "#60a5fa");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 220px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const ch = (String(titleText || "誰").trim()[0]) || "誰";
+        ctx.fillText(ch, 256, 272);
+        return canvas.toDataURL("image/png");
+      } catch {
+        return "";
+      }
+    }
+
+    // 動的PWA Manifest & Apple Touch Icon 設定（iOS / Android両対応）
+    function applyDynamicAppMetadata({ name, startUrl, iconUrl }) {
+      try {
+        const finalIcon = iconUrl || makeDefaultIconDataUrl(name);
+        const appTitleMeta = document.getElementById("appleAppTitleMeta");
+        if (appTitleMeta) appTitleMeta.setAttribute("content", name || "誰プロ");
+
+        if (finalIcon) {
+          let appleIcon = document.querySelector("link[rel='apple-touch-icon']");
+          if (!appleIcon) {
+            appleIcon = document.createElement("link");
+            appleIcon.rel = "apple-touch-icon";
+            document.head.appendChild(appleIcon);
+          }
+          appleIcon.href = finalIcon;
+        }
+
+        const manifest = {
+          name: name || "誰でもプログラマー（誰プロ）",
+          short_name: (name || "誰プロ").slice(0, 12),
+          start_url: startUrl || (location.pathname + location.search),
+          scope: location.pathname,
+          display: "standalone",
+          background_color: "#ffffff",
+          theme_color: "#db2777",
+          icons: finalIcon
+            ? [
+                { src: finalIcon, sizes: "192x192", type: "image/png" },
+                { src: finalIcon, sizes: "512x512", type: "image/png" }
+              ]
+            : []
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        let manifestLink = document.querySelector("link[rel='manifest']");
+        if (!manifestLink) {
+          manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = URL.createObjectURL(mBlob);
+      } catch {}
+    }
 
     const TPLS = {
       card: {
@@ -889,16 +1054,19 @@
     const qs = new URLSearchParams(location.search);
     const pid = qs.get("p");
     const editKeyParam = qs.get("edit");
+    const shortcutGuideParam = qs.get("shortcut");
 
     let activePageId = null;
     let activeEditKey = null;
     let isOwnerEditing = false;
     let currentThumbDataUrl = "";
-    let currentAssetsMap = {}; // { [key]: { name, type, dataUrl } }
+    let currentAssetsMap = {};
 
     let hubItemsCache = [];
     let activeCategory = "all";
     let activeSort = "new";
+    let currentModalItem = null;
+    let currentStandaloneItem = null;
 
     const blobUrlMap = new WeakMap();
 
@@ -908,6 +1076,7 @@
     const editorHeaderActions = document.getElementById("editorHeaderActions");
     const vStatus = document.getElementById("vStatus");
     const vFrame = document.getElementById("vFrame");
+    const standaloneShortcutBtn = document.getElementById("standaloneShortcutBtn");
 
     const navHubBtn = document.getElementById("navHubBtn");
     const navCreateBtn = document.getElementById("navCreateBtn");
@@ -959,9 +1128,22 @@
 
     const playModal = document.getElementById("playModal");
     const playModalTitle = document.getElementById("playModalTitle");
+    const playModalShortcutBtn = document.getElementById("playModalShortcutBtn");
     const playModalStandaloneLink = document.getElementById("playModalStandaloneLink");
     const closePlayModalBtn = document.getElementById("closePlayModalBtn");
     const playModalFrame = document.getElementById("playModalFrame");
+
+    const shortcutGuideModal = document.getElementById("shortcutGuideModal");
+    const guideModalTitle = document.getElementById("guideModalTitle");
+    const guideModalDesc = document.getElementById("guideModalDesc");
+    const guideAndroidInstallBox = document.getElementById("guideAndroidInstallBox");
+    const triggerNativeInstallBtn = document.getElementById("triggerNativeInstallBtn");
+    const guideStandaloneLinkBox = document.getElementById("guideStandaloneLinkBox");
+    const guideOpenDedicatedBtn = document.getElementById("guideOpenDedicatedBtn");
+    const guideCopyDedicatedBtn = document.getElementById("guideCopyDedicatedBtn");
+    const guideIosStep = document.getElementById("guideIosStep");
+    const guideAndroidStep = document.getElementById("guideAndroidStep");
+    const closeGuideModalBtn = document.getElementById("closeGuideModalBtn");
 
     function setMsg(t) { msgBox.textContent = t; }
 
@@ -977,10 +1159,13 @@
       iframeEl.src = url;
     }
 
-    function buildViewUrl(id) {
+    function buildViewUrl(id, extraParams = {}) {
       const u = new URL(location.href);
       u.search = "";
       u.searchParams.set("p", id);
+      Object.entries(extraParams).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+      });
       return u.toString();
     }
 
@@ -991,6 +1176,65 @@
       u.searchParams.set("edit", key);
       return u.toString();
     }
+
+    // ショートカット追加ガイドモーダルを開く（iOS / Android両対応）
+    function openShortcutGuide(item, alreadyOnStandalone = false) {
+      const title = item?.title || "誰プロ";
+      const targetUrl = item?.id ? buildViewUrl(item.id) : location.href;
+      const guideUrl = item?.id ? buildViewUrl(item.id, { shortcut: "1" }) : targetUrl;
+
+      applyDynamicAppMetadata({
+        name: title,
+        startUrl: targetUrl,
+        iconUrl: item?.thumb || ""
+      });
+
+      guideModalTitle.textContent = `📲 「${title}」をホーム画面に追加`;
+      guideModalDesc.textContent = "ホーム画面にアイコンを作成すると、次回からアプリのように1タップで全画面起動できます。";
+
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+
+      // Androidのワンタップインストールプロンプトが使える場合
+      if (deferredInstallPrompt && (alreadyOnStandalone || !item?.id)) {
+        guideAndroidInstallBox.classList.remove("hide");
+      } else {
+        guideAndroidInstallBox.classList.add("hide");
+      }
+
+      // すでに作品の専用ページ（?p=ID）を開いている場合はステップ①を隠す
+      if (alreadyOnStandalone || !item?.id) {
+        guideStandaloneLinkBox.classList.add("hide");
+      } else {
+        guideStandaloneLinkBox.classList.remove("hide");
+        guideOpenDedicatedBtn.href = guideUrl;
+      }
+
+      // OSに応じて強調表示を切り替え（両方見れるように残しつつ該当OSを強調）
+      guideIosStep.style.border = isIOS ? "2px solid #f472b6" : "1px solid #fbcfe8";
+      guideAndroidStep.style.border = isAndroid ? "2px solid #34d399" : "1px solid #a7f3d0";
+
+      shortcutGuideModal.classList.remove("hide");
+    }
+
+    triggerNativeInstallBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch {}
+      deferredInstallPrompt = null;
+      guideAndroidInstallBox.classList.add("hide");
+    });
+
+    guideCopyDedicatedBtn.addEventListener("click", () => {
+      copyText(guideOpenDedicatedBtn.href, guideCopyDedicatedBtn, "URLコピー");
+    });
+
+    closeGuideModalBtn.addEventListener("click", () => {
+      shortcutGuideModal.classList.add("hide");
+    });
 
     function getMyWorks() {
       try {
@@ -1294,13 +1538,19 @@
           }
         });
 
+        const shortcutBtn = document.createElement("button");
+        shortcutBtn.type = "button";
+        shortcutBtn.className = "btn-shortcut";
+        shortcutBtn.textContent = "📲 ホーム追加";
+        shortcutBtn.addEventListener("click", () => openShortcutGuide(item, false));
+
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = "btn-run";
         playBtn.textContent = "▶ 遊ぶ";
         playBtn.addEventListener("click", () => openPlayModal(item));
 
-        actions.append(likeBtn, playBtn);
+        actions.append(likeBtn, shortcutBtn, playBtn);
         card.append(topBlock, actions);
         hubList.appendChild(card);
       });
@@ -1327,6 +1577,7 @@
     }
 
     async function openPlayModal(item) {
+      currentModalItem = item;
       playModalTitle.textContent = `${item.title || "無題"}（${item.author || "匿名"}）`;
       playModalStandaloneLink.href = buildViewUrl(item.id);
       playModal.classList.remove("hide");
@@ -1340,9 +1591,14 @@
       }
     }
 
+    playModalShortcutBtn.addEventListener("click", () => {
+      if (currentModalItem) openShortcutGuide(currentModalItem, false);
+    });
+
     closePlayModalBtn.addEventListener("click", () => {
       playModal.classList.add("hide");
       playModalFrame.src = "about:blank";
+      currentModalItem = null;
     });
 
     function renderMyWorks() {
@@ -1380,6 +1636,12 @@
         viewA.rel = "noopener";
         viewA.textContent = "見る用";
 
+        const scBtn = document.createElement("button");
+        scBtn.type = "button";
+        scBtn.className = "btn-shortcut";
+        scBtn.textContent = "📲 ホーム追加";
+        scBtn.addEventListener("click", () => openShortcutGuide(w, false));
+
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "btn-pink";
@@ -1388,7 +1650,7 @@
           location.href = buildEditUrl(w.id, w.editKey);
         });
 
-        btns.append(viewA, editBtn);
+        btns.append(viewA, scBtn, editBtn);
         row.append(info, btns);
         myWorksList.appendChild(row);
       });
@@ -1580,7 +1842,7 @@
         publishCodeBtn.textContent = "💾 上書き保存";
         updateView();
 
-        saveMyWork({ id, editKey: key, title, category, isPublic });
+        saveMyWork({ id, editKey: key, title, category, isPublic, thumb: currentThumbDataUrl || "" });
 
         const vUrl = buildViewUrl(id);
         const eUrl = buildEditUrl(id, key);
@@ -1604,6 +1866,10 @@
     copyViewBtn.addEventListener("click", () => copyText(viewUrlInput.value, copyViewBtn, "コピー"));
     copyEditBtn.addEventListener("click", () => copyText(editUrlInput.value, copyEditBtn, "コピー"));
 
+    standaloneShortcutBtn.addEventListener("click", () => {
+      if (currentStandaloneItem) openShortcutGuide(currentStandaloneItem, true);
+    });
+
     function showStandaloneError(message) {
       document.body.classList.add("standalone-view");
       viewerScreen.classList.remove("hide");
@@ -1619,8 +1885,30 @@
       appScreen.classList.add("hide");
       vStatus.classList.add("hide");
       vFrame.classList.remove("hide");
-      document.title = data.title || "無題";
+
+      const pageTitle = data.title || "無題";
+      document.title = pageTitle;
+      currentStandaloneItem = { id: pageId, ...data };
+
+      // 個別ページ専用のPWAアイコン＆タイトルをセット（ホーム画面追加時に個別アプリ化する）
+      applyDynamicAppMetadata({
+        name: pageTitle,
+        startUrl: buildViewUrl(pageId),
+        iconUrl: data.thumb || ""
+      });
+
+      // ホーム画面から既にスタンドアロン起動中なら右下の「ホームに追加」ボタンは隠す
+      const isAlreadyInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!isAlreadyInstalled) {
+        standaloneShortcutBtn.classList.remove("hide");
+      }
+
       setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId, data.assets || {}));
+
+      if (shortcutGuideParam === "1") {
+        openShortcutGuide(currentStandaloneItem, true);
+      }
+
       try {
         await updateDoc(doc(db, COL, pageId), { plays: increment(1) });
       } catch {}
@@ -1679,7 +1967,8 @@
               editKey: d.editKey,
               title: d.title || "無題",
               category: d.category || "ゲーム",
-              isPublic: d.isPublic !== false
+              isPublic: d.isPublic !== false,
+              thumb: d.thumb || ""
             });
 
             const vUrl = buildViewUrl(pid);
@@ -1689,6 +1978,7 @@
             editUrlInput.value = eUrl;
             shareBox.classList.add("show");
 
+            applyDynamicAppMetadata({ name: "誰プロ", startUrl: location.pathname, iconUrl: "" });
             switchMainSection("create");
             setMsg("自分のページを読み込みました！修正して「💾 上書き保存」を押すと反映されます。");
             return;
@@ -1703,6 +1993,7 @@
         }
       }
 
+      applyDynamicAppMetadata({ name: "誰プロ", startUrl: location.pathname, iconUrl: "" });
       document.body.classList.remove("standalone-view");
       appScreen.classList.remove("hide");
       viewerScreen.classList.add("hide");
