@@ -121,7 +121,7 @@
     .wrap {
       max-width: 1120px;
       margin: 14px auto;
-      padding: 0 12px 54px;
+      padding: 0 12px 24px;
     }
     .card {
       background: #ffffff;
@@ -426,6 +426,12 @@
     .visibility-hint.private {
       color: #475569;
     }
+    .rights-warn-hint {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #be185d;
+      margin-top: -4px;
+    }
     .ai-tip {
       background: #fdf4ff;
       border: 2px dashed #e879f9;
@@ -643,6 +649,111 @@
       color: #be185d;
     }
 
+    /* フッター＆利用規約モーダル */
+    .dp-footer {
+      margin-top: 24px;
+      padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748b;
+      border-top: 2px dashed #fbcfe8;
+    }
+    .dp-footer-note {
+      margin: 0 0 10px;
+      line-height: 1.55;
+      font-size: 0.74rem;
+    }
+    .dp-footer-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dp-terms-link {
+      background: #ffffff;
+      border: 2px solid #fbcfe8;
+      color: #db2777;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 #f9a8d4;
+    }
+    .dp-terms-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dp-terms-card {
+      background: #ffffff;
+      border: 3px solid #f472b6;
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    .dp-terms-header {
+      padding: 14px 18px;
+      background: #fdf2f8;
+      border-bottom: 2px solid #fbcfe8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .dp-terms-header h3 {
+      margin: 0;
+      color: #db2777;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .dp-terms-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: #334155;
+      font-weight: 600;
+    }
+    .dp-terms-body h4 {
+      margin: 14px 0 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #be185d;
+      border-left: 4px solid #f472b6;
+      padding-left: 8px;
+    }
+    .dp-terms-body h4:first-child {
+      margin-top: 0;
+    }
+    .dp-terms-body p,
+    .dp-terms-body ol {
+      margin: 0 0 10px;
+    }
+    .dp-terms-body ol {
+      padding-left: 20px;
+    }
+    .dp-terms-body li {
+      margin-bottom: 4px;
+    }
+    .dp-terms-footer {
+      padding: 12px 18px;
+      background: #fdf2f8;
+      border-top: 2px solid #fbcfe8;
+    }
+
     /* 独立ページ（?p=ID）でのフローティング操作ボタン（公開作品のみ表示） */
     .standalone-back-fab {
       position: fixed;
@@ -828,6 +939,9 @@
             <div id="visibilityHint" class="visibility-hint">
               🌐 ON：「みんなの広場」の一覧に掲載され、誰でも遊べます。
             </div>
+            <div class="rights-warn-hint">
+              ⚠️ 既存の商用ゲーム名（登録商標）や他人の画像・音楽の無断使用は禁止です。
+            </div>
             <div class="meta-grid" style="margin-bottom:0;">
               <select id="categorySelect" class="sort-select" style="width:100%;">
                 <option value="ゲーム">ジャンル：ゲーム</option>
@@ -895,6 +1009,17 @@
         </p>
         <div id="myWorksList"></div>
       </section>
+
+      <!-- フッター -->
+      <footer class="dp-footer">
+        <p class="dp-footer-note">
+          ※当サイトで公開されている作品は個人の創作物であり、既存の商用作品・企業等とは一切関係ありません。
+        </p>
+        <div class="dp-footer-links">
+          <button id="openTermsBtn" type="button" class="dp-terms-link">📜 利用規約・免責事項</button>
+          <span>© 2026 誰プロ</span>
+        </div>
+      </footer>
     </div>
   </div>
 
@@ -947,6 +1072,53 @@
       </div>
 
       <button id="closeGuideModalBtn" type="button" style="width:100%; margin-top:4px;">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 利用規約・免責事項モーダル -->
+  <div id="dpTermsModal" class="dp-terms-modal hide">
+    <div class="dp-terms-card" role="dialog" aria-modal="true" aria-labelledby="dpTermsTitle">
+      <div class="dp-terms-header">
+        <h3 id="dpTermsTitle">📜 誰プロ 利用規約・免責事項</h3>
+        <button id="closeTermsTopBtn" type="button" style="padding:5px 11px; font-size:0.8rem;">✕</button>
+      </div>
+
+      <div class="dp-terms-body">
+        <p>本規約は、「誰プロ（誰でもプログラマー）」（以下「当サービス」）の利用条件を定めるものです。当サービスを利用される方は、本規約に同意したものとみなします。</p>
+
+        <h4>第1条（投稿作品の権利と責任）</h4>
+        <ol>
+          <li>ユーザーが当サービスを通じて作成・公開したゲームおよびWebアプリ（以下「投稿作品」）の著作権等の知的財産権は、制作したユーザー本人に帰属します。</li>
+          <li>ユーザーは、投稿作品が第三者の著作権、商標権、意匠権、肖像権その他の権利を侵害していないことを保証するものとします。</li>
+          <li>投稿作品に関して第三者との間で紛争・クレーム等が生じた場合、投稿したユーザーが自らの責任と費用において解決するものとし、当サービス運営者は一切の責任を負いません。</li>
+        </ol>
+
+        <h4>第2条（禁止事項）</h4>
+        <ol>
+          <li>他社の登録商標（既存の商用ゲーム名、企業名、ブランド名等）を無断でタイトル、説明文、またはSNSシェア文言等に使用する行為</li>
+          <li>既存の商用作品・キャラクター・イラスト・音楽・プログラム等を無断で複製、転載、または公式作品と誤認させる態様で公開する行為</li>
+          <li>法令または公序良俗に違反するコンテンツ、および他者を誹謗中傷するコンテンツを公開する行為</li>
+          <li>当サービスのサーバーやネットワークに過度な負荷をかける行為、または運営を妨害する行為</li>
+        </ol>
+
+        <h4>第3条（作品の非公開・削除措置）</h4>
+        <p>当サービス運営者は、投稿作品が前条の禁止事項に違反していると判断した場合、または権利者からの正当な申立てがあった場合、事前通知なく当該作品の公開停止または削除を行うことができます。</p>
+
+        <h4>第4条（免責事項）</h4>
+        <ol>
+          <li>当サービス上で公開されている作品はすべて個人の創作物であり、実在の企業・団体および既存の商用ゲーム・サービス等とは一切関係ありません。</li>
+          <li>当サービス運営者は、投稿作品の適法性、正確性、安全性についていかなる保証も行いません。</li>
+          <li>当サービスの利用または利用不能（データ消失、サーバー障害、仕様変更等を含む）により生じた損害について、運営者は一切の責任を負いません。</li>
+        </ol>
+
+        <h4>第5条（規約の変更）</h4>
+        <p>当サービス運営者は、必要と判断した場合には、ユーザーに通知することなく本規約を変更できるものとします。</p>
+        <p style="text-align:right; font-size:0.74rem; color:#64748b; margin-top:12px;">制定日：2026年12月5日</p>
+      </div>
+
+      <div class="dp-terms-footer">
+        <button id="closeTermsBottomBtn" type="button" class="btn-pink" style="width:100%;">同意して閉じる</button>
+      </div>
     </div>
   </div>
 
@@ -1275,6 +1447,24 @@
     const guideIosStep = document.getElementById("guideIosStep");
     const guideAndroidStep = document.getElementById("guideAndroidStep");
     const closeGuideModalBtn = document.getElementById("closeGuideModalBtn");
+
+    const dpTermsModal = document.getElementById("dpTermsModal");
+    const openTermsBtn = document.getElementById("openTermsBtn");
+    const closeTermsTopBtn = document.getElementById("closeTermsTopBtn");
+    const closeTermsBottomBtn = document.getElementById("closeTermsBottomBtn");
+
+    function closeDpTermsModal() {
+      dpTermsModal.classList.add("hide");
+    }
+
+    openTermsBtn.addEventListener("click", () => {
+      dpTermsModal.classList.remove("hide");
+    });
+    closeTermsTopBtn.addEventListener("click", closeDpTermsModal);
+    closeTermsBottomBtn.addEventListener("click", closeDpTermsModal);
+    dpTermsModal.addEventListener("click", (e) => {
+      if (e.target === dpTermsModal) closeDpTermsModal();
+    });
 
     function setMsg(t) { msgBox.textContent = t; }
 
@@ -2131,7 +2321,6 @@
         recordShortcutMetric(pageId);
       }
 
-      // 公開作品のみ「誰プロ広場へ」と「ホームに追加」ボタンを表示（限定公開時は完全に非表示）
       if (isPublic) {
         standaloneBackBtn.href = buildHubUrl();
         standaloneBackBtn.classList.remove("hide");
