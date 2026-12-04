@@ -643,7 +643,7 @@
       color: #be185d;
     }
 
-    /* 独立ページ（?p=ID）でのフローティング操作ボタン（左下：広場へ戻る / 右下：ホームに追加） */
+    /* 独立ページ（?p=ID）でのフローティング操作ボタン（公開作品のみ表示） */
     .standalone-back-fab {
       position: fixed;
       left: 12px;
@@ -2091,7 +2091,7 @@
     copyEditBtn.addEventListener("click", () => copyText(editUrlInput.value, copyEditBtn, "コピー"));
 
     standaloneShortcutBtn.addEventListener("click", () => {
-      if (currentStandaloneItem) {
+      if (currentStandaloneItem && currentStandaloneItem.isPublic === true) {
         recordShortcutMetric(currentStandaloneItem.id);
         openShortcutGuide(currentStandaloneItem, true);
       }
@@ -2116,12 +2116,9 @@
       vFrame.classList.remove("hide");
 
       const pageTitle = data.title || "無題";
+      const isPublic = data.isPublic === true;
       document.title = pageTitle;
       currentStandaloneItem = { id: pageId, ...data };
-
-      // 左下に「誰プロ広場へ」戻るボタンを常設
-      standaloneBackBtn.href = buildHubUrl();
-      standaloneBackBtn.classList.remove("hide");
 
       applyDynamicAppMetadata({
         name: pageTitle,
@@ -2130,15 +2127,27 @@
       });
 
       const isAlreadyInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      if (!isAlreadyInstalled) {
-        standaloneShortcutBtn.classList.remove("hide");
-      } else {
+      if (isAlreadyInstalled) {
         recordShortcutMetric(pageId);
+      }
+
+      // 公開作品のみ「誰プロ広場へ」と「ホームに追加」ボタンを表示（限定公開時は完全に非表示）
+      if (isPublic) {
+        standaloneBackBtn.href = buildHubUrl();
+        standaloneBackBtn.classList.remove("hide");
+        if (!isAlreadyInstalled) {
+          standaloneShortcutBtn.classList.remove("hide");
+        } else {
+          standaloneShortcutBtn.classList.add("hide");
+        }
+      } else {
+        standaloneBackBtn.classList.add("hide");
+        standaloneShortcutBtn.classList.add("hide");
       }
 
       setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId, data.assets || {}));
 
-      if (shortcutGuideParam === "1") {
+      if (isPublic && shortcutGuideParam === "1") {
         recordShortcutMetric(pageId);
         openShortcutGuide(currentStandaloneItem, true);
       }
