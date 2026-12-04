@@ -2,7 +2,10 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#db2777" />
   <title>誰でもプログラマー（誰プロ）</title>
   <style>
     * { box-sizing: border-box; }
@@ -10,7 +13,7 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       background: linear-gradient(180deg, #fff7ed 0%, #fdf2f8 50%, #eff6ff 100%);
-      min-height: 100vh;
+      min-height: 100dvh;
       color: #334155;
     }
     body.standalone-view {
@@ -19,49 +22,52 @@
       overflow: hidden;
     }
     header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 2px solid #fbcfe8;
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       box-shadow: 0 4px 16px rgba(244, 114, 182, 0.1);
     }
     .title-logo {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: #db2777;
       letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .btn-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
     button, .link-btn {
       border: 2px solid #f5d0fe;
       background: #ffffff;
       color: #475569;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       box-shadow: 0 3px 0 #f5d0fe;
       transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
     }
-    button:hover, .link-btn:hover {
-      background: #fdf4ff;
-    }
+    button:hover, .link-btn:hover { background: #fdf4ff; }
     button:active, .link-btn:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #f5d0fe;
@@ -72,28 +78,30 @@
       color: #ffffff;
       box-shadow: 0 3px 0 #2563eb;
     }
-    .btn-run:hover {
-      background: #3b82f6;
-    }
-    .btn-run:active {
-      box-shadow: 0 1px 0 #2563eb;
-    }
+    .btn-run:hover { background: #3b82f6; }
+    .btn-run:active { box-shadow: 0 1px 0 #2563eb; }
+
     .btn-pub {
       background: #34d399;
       border-color: #10b981;
       color: #ffffff;
       box-shadow: 0 3px 0 #059669;
     }
-    .btn-pub:hover {
-      background: #10b981;
+    .btn-pub:hover { background: #10b981; }
+    .btn-pub:active { box-shadow: 0 1px 0 #059669; }
+
+    .btn-pink {
+      background: #f472b6;
+      border-color: #ec4899;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #db2777;
     }
-    .btn-pub:active {
-      box-shadow: 0 1px 0 #059669;
-    }
+    .btn-pink:hover { background: #ec4899; }
+
     .wrap {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 14px auto;
-      padding: 0 12px 44px;
+      padding: 0 12px 54px;
     }
     .card {
       background: #ffffff;
@@ -103,6 +111,171 @@
       margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(148, 163, 184, 0.14);
     }
+
+    /* トップ3タブ（広場 / 作る / マイ作品） */
+    .main-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .main-nav button.active {
+      background: #db2777;
+      border-color: #be185d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #9d174d;
+    }
+
+    /* 広場（ストア） */
+    .hub-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hub-top-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tag-chip {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: #fff1f2;
+      border: 2px solid #fecdd3;
+      color: #9f1239;
+      box-shadow: 0 2px 0 #fda4af;
+    }
+    .tag-chip.active {
+      background: #f43f5e;
+      border-color: #e11d48;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #be123c;
+    }
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: #ffffff;
+      color: #334155;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .game-card {
+      background: #fffdfd;
+      border: 2px solid #fbcfe8;
+      border-radius: 20px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 5px 16px rgba(244, 114, 182, 0.08);
+    }
+    .game-thumb {
+      width: 100%;
+      height: 128px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #dcfce7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #9d174d;
+      overflow: hidden;
+    }
+    .game-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .game-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 4px;
+    }
+    .game-meta {
+      font-size: 0.76rem;
+      color: #64748b;
+      font-weight: 700;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge-cat {
+      background: #fdf4ff;
+      color: #86198f;
+      border: 1px solid #f0abfc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .game-desc {
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.45;
+      margin: 6px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .game-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .like-btn {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+      box-shadow: 0 2px 0 #fda4af;
+    }
+    .like-btn.liked {
+      background: #fb7185;
+      border-color: #f43f5e;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #e11d48;
+    }
+
+    /* マイ作品リスト */
+    .my-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .tpl-list {
       display: flex;
       flex-wrap: wrap;
@@ -115,20 +288,12 @@
       color: #92400e;
       box-shadow: 0 3px 0 #fcd34d;
     }
-    .tplBtn:hover {
-      background: #fef3c7;
-    }
-    .tplBtn:active {
-      box-shadow: 0 1px 0 #fcd34d;
-    }
+    .tplBtn:hover { background: #fef3c7; }
     .tplBtn.sync-tpl {
       background: #f0fdf4;
       border-color: #86efac;
       color: #166534;
       box-shadow: 0 3px 0 #4ade80;
-    }
-    .tplBtn.sync-tpl:active {
-      box-shadow: 0 1px 0 #4ade80;
     }
     .mode-switch {
       display: grid;
@@ -142,9 +307,6 @@
       color: #ffffff;
       box-shadow: 0 3px 0 #db2777;
     }
-    .mode-switch button.active:active {
-      box-shadow: 0 1px 0 #db2777;
-    }
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -152,25 +314,40 @@
       margin-bottom: 10px;
     }
     @media (max-width: 640px) {
-      .meta-grid {
-        grid-template-columns: 1fr;
-      }
+      .meta-grid { grid-template-columns: 1fr; }
     }
     .input-box {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      font-size: 0.92rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
       font-weight: 700;
       background: #fffdfd;
       color: #334155;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .input-box:focus {
       border-color: #f472b6;
       box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.18);
+    }
+    .publish-options {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
     }
     .ai-tip {
       background: #fdf4ff;
@@ -178,7 +355,7 @@
       color: #86198f;
       border-radius: 16px;
       padding: 10px 13px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       line-height: 1.5;
       margin-bottom: 10px;
@@ -208,25 +385,21 @@
     }
     textarea.editor {
       width: 100%;
-      height: 320px;
+      height: 300px;
       padding: 14px;
       border-radius: 18px;
       border: 2px solid #312e81;
       background: #1e1b4b;
       color: #f8fafc;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.55;
       resize: vertical;
       outline: none;
     }
-    textarea.editor:focus {
-      border-color: #a78bfa;
-      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
-    }
     .media-area {
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 2px dashed #fce7f3;
       font-size: 0.85rem;
     }
@@ -237,17 +410,40 @@
       flex-wrap: wrap;
       margin-top: 8px;
     }
+    .asset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .asset-chip {
+      background: #fdf2f8;
+      border: 2px solid #f9a8d4;
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #831843;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .asset-chip button {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      box-shadow: none;
+    }
     iframe.stage {
       width: 100%;
-      height: 440px;
+      height: 460px;
       border: 2px solid #fbcfe8;
       border-radius: 18px;
       background: #ffffff;
     }
     .notice {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      padding: 11px 15px;
+      padding: 10px 14px;
       border-radius: 16px;
       background: #eff6ff;
       border: 2px solid #bfdbfe;
@@ -264,9 +460,7 @@
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12);
     }
     .share-box.show { display: block; }
-    .url-block {
-      margin-top: 10px;
-    }
+    .url-block { margin-top: 10px; }
     .url-label {
       display: block;
       font-size: 0.8rem;
@@ -288,14 +482,51 @@
     }
     .share-url {
       flex: 1;
-      min-width: 200px;
-      padding: 10px 14px;
+      min-width: 190px;
+      padding: 9px 13px;
       border-radius: 14px;
       border: 2px solid #6ee7b7;
       background: #ffffff;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: #334155;
     }
+
+    /* 広場から遊ぶモーダル */
+    .play-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+    }
+    .play-modal-bar {
+      background: #ffffff;
+      border-radius: 16px 16px 0 0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #fbcfe8;
+    }
+    .play-modal-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .play-modal-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #ffffff;
+      border-radius: 0 0 16px 16px;
+    }
+
     #viewerScreen {
       width: 100vw;
       height: 100dvh;
@@ -329,91 +560,202 @@
     ></iframe>
   </div>
 
-  <div id="editorScreen" class="hide">
+  <div id="appScreen" class="hide">
     <header>
-      <div class="title-logo" id="editorHeaderTitle">✨ 誰プロ</div>
-      <div class="btn-row">
+      <div class="title-logo" id="headerTitle">✨ 誰プロ</div>
+      <div class="btn-row" id="editorHeaderActions">
         <button id="runCodeBtn" type="button" class="btn-run">▶ 実行</button>
         <button id="publishCodeBtn" type="button" class="btn-pub">🚀 公開する</button>
       </div>
     </header>
 
     <div class="wrap">
-      <div id="shareBox" class="share-box">
-        <strong>🎉 ページを保存しました！</strong>
+      <div class="main-nav">
+        <button id="navHubBtn" type="button" class="active">🎮 みんなの広場</button>
+        <button id="navCreateBtn" type="button">✏️ 作る・投稿</button>
+        <button id="navMyBtn" type="button">📂 マイ作品</button>
+      </div>
 
-        <div class="url-block">
-          <span class="url-label">① 友だちに教える「見る用URL」（独立したWebページとして開きます）</span>
-          <div class="share-row">
-            <input id="viewUrlInput" class="share-url" type="text" readonly />
-            <button id="copyViewBtn" type="button" class="btn-run">コピー</button>
-            <a id="openViewLink" class="link-btn" target="_blank" rel="noopener">開く</a>
+      <div id="msgBox" class="notice">みんなの広場から遊んだり、自分で作って投稿したりできます！</div>
+
+      <!-- ① みんなの広場 -->
+      <section id="hubSection" class="card">
+        <div class="hub-controls">
+          <div class="hub-top-bar">
+            <strong style="color:#9d174d; font-size:0.95rem;">🌟 みんなが作った作品一覧</strong>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="sortSelect" class="sort-select">
+                <option value="new">🕒 新着順</option>
+                <option value="likes">❤️ いいね順</option>
+                <option value="plays">▶ プレイ数順</option>
+              </select>
+              <button id="refreshHubBtn" type="button">🔄 更新</button>
+            </div>
+          </div>
+          <div class="tag-row" id="categoryChips">
+            <button type="button" class="tag-chip active" data-cat="all">すべて</button>
+            <button type="button" class="tag-chip" data-cat="ゲーム">🕹️ ゲーム</button>
+            <button type="button" class="tag-chip" data-cat="対戦・協力">🌐 対戦・協力</button>
+            <button type="button" class="tag-chip" data-cat="診断・ネタ">🎲 診断・ネタ</button>
+            <button type="button" class="tag-chip" data-cat="ツール">🛠️ ツール</button>
+          </div>
+        </div>
+        <div id="hubList" class="hub-grid">
+          <div class="status-only">広場を読み込み中...</div>
+        </div>
+      </section>
+
+      <!-- ② 作る・投稿 -->
+      <section id="createSection" class="hide">
+        <div id="shareBox" class="share-box">
+          <strong>🎉 ページを保存しました！</strong>
+
+          <div class="url-block">
+            <span class="url-label">① 友だちに教える「見る用URL」（独立したWebページとして開きます）</span>
+            <div class="share-row">
+              <input id="viewUrlInput" class="share-url" type="text" readonly />
+              <button id="copyViewBtn" type="button" class="btn-run">コピー</button>
+              <a id="openViewLink" class="link-btn" target="_blank" rel="noopener">開く</a>
+            </div>
+          </div>
+
+          <div class="url-block">
+            <span class="url-warn">② 作った本人だけの「あとから修正する用URL」（マイ作品にも自動保存されました）</span>
+            <div class="share-row">
+              <input id="editUrlInput" class="share-url" type="text" readonly />
+              <button id="copyEditBtn" type="button">コピー</button>
+            </div>
           </div>
         </div>
 
-        <div class="url-block">
-          <span class="url-warn">② 作った本人だけの「あとから修正する用URL」（他の人には教えないで保存してください）</span>
-          <div class="share-row">
-            <input id="editUrlInput" class="share-url" type="text" readonly />
-            <button id="copyEditBtn" type="button">コピー</button>
+        <div class="card tpl-list">
+          <span style="font-size:0.82rem; font-weight:800; color:#9d174d;">🌈 テンプレ：</span>
+          <button type="button" class="tplBtn" data-id="card">🌟 自己紹介</button>
+          <button type="button" class="tplBtn" data-id="luck">🎋 おみくじ</button>
+          <button type="button" class="tplBtn" data-id="tap">⚡ 連打</button>
+          <button type="button" class="tplBtn sync-tpl" data-id="sync">🌐 みんなと同期</button>
+          <button type="button" class="tplBtn sync-tpl" data-id="assetDemo">🎨 素材配置デモ</button>
+        </div>
+
+        <div class="mode-switch">
+          <button id="showEditTab" type="button" class="active">✏️ コード・素材編集</button>
+          <button id="showViewTab" type="button">👀 プレビューを見る</button>
+        </div>
+
+        <div id="editPanel" class="card">
+          <div class="meta-grid">
+            <input id="pageTitleInput" class="input-box" type="text" placeholder="ページのタイトル" />
+            <input id="authorInput" class="input-box" type="text" placeholder="作った人（ニックネーム・任意）" />
+          </div>
+
+          <div class="publish-options">
+            <label class="check-label">
+              <input id="isPublicCheck" type="checkbox" checked />
+              <span>「みんなの広場」に公開して、みんなに遊んでもらう</span>
+            </label>
+            <div class="meta-grid" style="margin-bottom:0;">
+              <select id="categorySelect" class="sort-select" style="width:100%;">
+                <option value="ゲーム">ジャンル：ゲーム</option>
+                <option value="対戦・協力">ジャンル：対戦・協力</option>
+                <option value="診断・ネタ">ジャンル：診断・ネタ</option>
+                <option value="ツール">ジャンル：ツール</option>
+              </select>
+              <input id="descInput" class="input-box" type="text" placeholder="ひとこと説明（広場に表示されます）" />
+            </div>
+            <div>
+              <span style="font-size:0.78rem; font-weight:800; color:#475569;">🖼️ 広場のサムネイル画像（任意・未選択なら自動カード）</span>
+              <div class="media-flex" style="margin-top:4px;">
+                <input id="thumbPicker" type="file" accept="image/*" />
+                <button id="clearThumbBtn" type="button">クリア</button>
+              </div>
+              <div id="thumbStatus" style="font-size:0.76rem; color:#64748b; font-weight:700; margin-top:4px;">未設定</div>
+            </div>
+          </div>
+
+          <div class="ai-tip">
+            💡 ヒント：ChatGPTやGeminiで作ったHTML/ゲームのコードをここに貼り付けて「▶ 実行」を押しても遊べるよ！
+          </div>
+          <div class="sync-guide">
+            <span>🌐 リアルタイム通信は <code>dareproDB</code>、登録した画像・音は <code>dareproAsset</code> で簡単に使えます！</span>
+            <button id="copyAiPromptBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">📋 AI用プロンプトをコピー</button>
+          </div>
+
+          <textarea id="codeInput" class="editor" spellcheck="false" placeholder="ここにコードを書くか、ChatGPTやGeminiで作ったコードを貼ってみてね！"></textarea>
+
+          <div class="media-area">
+            <strong style="color:#9d174d;">🎨 名前付き素材スロット（画像・音声を登録してどこからでも呼ぶ）</strong>
+            <div class="media-flex">
+              <input id="assetKeyInput" class="input-box" type="text" placeholder="素材名（例: hero, bgm）" style="max-width:190px; padding:8px 11px; font-size:0.84rem;" />
+              <input id="filePicker" type="file" accept="image/*,audio/*,.m4a,.mp3,.wav,.aac,.ogg" />
+              <button id="addAssetBtn" type="button" class="btn-pink">スロット登録</button>
+            </div>
+            <div id="fileNote" style="color:#64748b; margin-top:6px; font-size:0.78rem; font-weight:700;">
+              コード内で <code>dareproAsset.url("名前")</code> / <code>dareproAsset.img("名前")</code> / <code>dareproAsset.play("名前")</code> が使えます。
+            </div>
+            <div id="assetList" class="asset-list"></div>
           </div>
         </div>
-      </div>
 
-      <div id="msgBox" class="notice">テンプレートを選ぶかコードを書いて「▶ 実行」を押してみよう！</div>
-
-      <div class="card tpl-list">
-        <span style="font-size:0.82rem; font-weight:800; color:#9d174d;">🌈 テンプレ：</span>
-        <button type="button" class="tplBtn" data-id="card">🌟 自己紹介</button>
-        <button type="button" class="tplBtn" data-id="luck">🎋 おみくじ</button>
-        <button type="button" class="tplBtn" data-id="tap">⚡ 連打</button>
-        <button type="button" class="tplBtn sync-tpl" data-id="sync">🌐 みんなと同期</button>
-      </div>
-
-      <div class="mode-switch">
-        <button id="showEditTab" type="button" class="active">✏️ コード編集</button>
-        <button id="showViewTab" type="button">👀 プレビューを見る</button>
-      </div>
-
-      <div id="editPanel" class="card">
-        <div class="meta-grid">
-          <input id="pageTitleInput" class="input-box" type="text" placeholder="ページのタイトル" />
-          <input id="authorInput" class="input-box" type="text" placeholder="作った人（ニックネーム・任意）" />
+        <div id="previewPanel" class="card hide">
+          <iframe
+            id="previewIframe"
+            class="stage"
+            allow="microphone; camera; autoplay"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
+          ></iframe>
         </div>
-        <div class="ai-tip">
-          💡 ヒント：ChatGPTやGeminiで作ったHTML/ゲームのコードをここに貼り付けて「▶ 実行」を押しても遊べるよ！
-        </div>
-        <div class="sync-guide">
-          <span>🌐 友達とリアルタイム同期するゲーム・チャットを作るときは <code>dareproDB.set("キー", 値)</code> / <code>dareproDB.on("キー", 関数)</code> が最初から使えます！</span>
-          <button id="copyAiPromptBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">📋 AI用プロンプトをコピー</button>
-        </div>
-        <textarea id="codeInput" class="editor" spellcheck="false" placeholder="ここにコードを書くか、ChatGPTやGeminiで作ったコードを貼ってみてね！"></textarea>
-        <div class="media-area">
-          <strong style="color:#9d174d;">🖼️ 画像・音声を入れる（Base64）</strong>
-          <div class="media-flex">
-            <input id="filePicker" type="file" />
-            <button id="addFileBtn" type="button">追加</button>
-          </div>
-          <div id="fileNote" style="color:#64748b; margin-top:6px; font-size:0.78rem; font-weight:700;">
-            選んだファイルをコードに埋め込みます。
-          </div>
-        </div>
-      </div>
+      </section>
 
-      <div id="previewPanel" class="card hide">
-        <iframe
-          id="previewIframe"
-          class="stage"
-          allow="microphone; camera; autoplay"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
-        ></iframe>
+      <!-- ③ マイ作品 -->
+      <section id="mySection" class="card hide">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <strong style="color:#9d174d; font-size:0.95rem;">📂 このスマホに保存された自分の作品</strong>
+          <button id="newDraftBtn" type="button" class="btn-pub">＋ 新しく作る</button>
+        </div>
+        <p style="font-size:0.8rem; color:#64748b; font-weight:700; margin-top:0;">
+          このブラウザで作成した作品の「修正用URL」を自動保存しています。タップするとすぐ編集画面を開けます。
+        </p>
+        <div id="myWorksList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 広場プレイヤーモーダル -->
+  <div id="playModal" class="play-modal hide">
+    <div class="play-modal-bar">
+      <div id="playModalTitle" class="play-modal-title">作品名</div>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <a id="playModalStandaloneLink" class="link-btn" target="_blank" rel="noopener" style="padding:6px 11px; font-size:0.78rem;">別タブで開く</a>
+        <button id="closePlayModalBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">✕ 閉じる</button>
       </div>
     </div>
+    <iframe id="playModalFrame" class="play-modal-frame" allow="microphone; camera; autoplay"></iframe>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, getDocs, updateDoc,
+      collection, query, where, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // PWA用 Manifest を動的登録（ホーム画面追加でアプリ化）
+    try {
+      const manifest = {
+        name: "誰でもプログラマー（誰プロ）",
+        short_name: "誰プロ",
+        start_url: location.pathname,
+        display: "standalone",
+        background_color: "#fff7ed",
+        theme_color: "#db2777",
+        icons: []
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(link);
+    } catch {}
 
     const firebaseConfig = {
       apiKey: "AIzaSyDMFcak07d3Yv1OCrWS-Src_EELS-k61PE",
@@ -428,22 +770,32 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const COL = "darepro_pages";
+    const MY_WORKS_KEY = "darepro_my_works_v1";
+    const LIKED_KEY = "darepro_liked_ids_v1";
 
     const TPLS = {
       card: {
         title: "ぼくの自己紹介",
+        category: "診断・ネタ",
+        desc: "自己紹介カードとボタンを押したときの反応を作れるテンプレートです。",
         html: "<!DOCTYPE html><html><body style='font-family:sans-serif;text-align:center;padding:40px;background:#eff6ff;'><h1>🌟 自己紹介</h1><p>好きなこと：ゲームとプログラミング</p><button onclick=\"alert('ありがとう！')\">押してみて</button></body></html>"
       },
       luck: {
         title: "今日のおみくじ",
+        category: "診断・ネタ",
+        desc: "ワンタップで今日の運勢が引けるミニアプリです。",
         html: "<!DOCTYPE html><html><body style='font-family:sans-serif;text-align:center;padding:40px;background:#fff1f2;'><h1>🎋 おみくじ</h1><div id='out' style='font-size:2rem;margin:20px;'>？</div><button onclick=\"const a=['大吉','中吉','小吉','吉'];document.getElementById('out').textContent=a[Math.floor(Math.random()*a.length)]\">引く</button></body></html>"
       },
       tap: {
         title: "連打ゲーム",
+        category: "ゲーム",
+        desc: "画面のボタンを連打して数字を伸ばすシンプルゲームです。",
         html: "<!DOCTYPE html><html><body style='font-family:sans-serif;text-align:center;padding:40px;background:#ecfdf5;'><h1>⚡ 連打</h1><div id='num' style='font-size:2.5rem;margin:20px;'>0</div><button onclick=\"const el=document.getElementById('num');el.textContent=Number(el.textContent)+1\">タップ</button></body></html>"
       },
       sync: {
         title: "みんなで協力カウンター",
+        category: "対戦・協力",
+        desc: "開いている人みんなで数字をリアルタイム共有できる協力カウンターです。",
         html: `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -478,19 +830,59 @@
   <\/script>
 </body>
 </html>`
+      },
+      assetDemo: {
+        title: "素材スロット配置サンプル",
+        category: "ゲーム",
+        desc: "登録した画像（hero）や音声（bgm）をコードから呼び出すサンプルです。",
+        html: `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 28px 16px; background: #fdf4ff; color: #701a75; }
+    #stage { margin: 16px auto; max-width: 280px; }
+    button { font-size: 1rem; font-weight: 800; padding: 12px 22px; border: none; border-radius: 999px; background: #d946ef; color: #fff; cursor: pointer; margin: 4px; }
+  </style>
+</head>
+<body>
+  <h1>🎨 素材スロット配置サンプル</h1>
+  <p>編集画面で「hero」という名前で画像を登録すると下に表示されます。</p>
+  <div id="stage"></div>
+  <button onclick="showHero()">画像を表示</button>
+  <button onclick="dareproAsset.play('bgm')">音声「bgm」を再生</button>
+
+  <script>
+    function showHero() {
+      const el = dareproAsset.img("hero", { style: "max-width:100%;border-radius:16px;" });
+      const box = document.getElementById("stage");
+      box.innerHTML = "";
+      if (el) box.appendChild(el);
+      else box.innerHTML = "<p style='color:#9d174d;font-weight:bold;'>※まだ「hero」画像が登録されていません</p>";
+    }
+    showHero();
+  <\/script>
+</body>
+</html>`
       }
     };
 
-    const AI_SYNC_PROMPT = `1つのHTMLファイル（CSS・JavaScript込み）で、友達とリアルタイムに遊べるWebゲーム（またはアプリ）を作ってください。
-通信機能として、すでにグローバルに用意されている \`window.dareproDB\` を必ず使ってください（Firebaseのimportや初期化コードは書かないでください）。
+    const AI_SYNC_PROMPT = `1つのHTMLファイル（CSS・JavaScript込み）で、遊べるWebゲーム（またはアプリ）を作ってください。
+以下のグローバルAPIが最初から用意されているので、必要に応じて使ってください（Firebaseのimportや初期化コードは書かないでください）。
 
-【使える dareproDB の命令】
-- \`await dareproDB.set("キー名", 値)\` ：データを保存・上書き
-- \`await dareproDB.update("キー名", { a: 1 })\` ：オブジェクトの一部だけ更新
-- \`await dareproDB.push("キー名", 値)\` ：チャットや履歴のように新規追加
-- \`await dareproDB.get("キー名")\` ：現在の値を1回取得
-- \`dareproDB.on("キー名", (val) => { ... })\` ：誰かが値を変えた瞬間にリアルタイムで受信（初回も自動で呼ばれます）
-- \`dareproDB.roomId\` ：この作品専用の部屋ID（文字列）
+【1. リアルタイム通信：window.dareproDB】
+- \`await dareproDB.set("キー名", 値)\` ：データ保存・上書き
+- \`await dareproDB.update("キー名", { a: 1 })\` ：一部更新
+- \`await dareproDB.push("キー名", 値)\` ：履歴・チャット追加
+- \`await dareproDB.get("キー名")\` ：1回取得
+- \`dareproDB.on("キー名", (val) => { ... })\` ：リアルタイム受信
+- \`dareproDB.roomId\` ：この作品専用の部屋ID
+
+【2. 登録した画像・音声の呼び出し：window.dareproAsset】
+- \`dareproAsset.url("素材名")\` ：登録した画像・音声のDataURL文字列を返す
+- \`dareproAsset.img("素材名", { style: "..." })\` ：<img>要素を生成して返す（未登録ならnull）
+- \`dareproAsset.play("素材名")\` ：登録した音声を再生する
 
 スマホの縦画面でも押しやすいボタン・レイアウトにしてください。`;
 
@@ -501,17 +893,43 @@
     let activePageId = null;
     let activeEditKey = null;
     let isOwnerEditing = false;
+    let currentThumbDataUrl = "";
+    let currentAssetsMap = {}; // { [key]: { name, type, dataUrl } }
+
+    let hubItemsCache = [];
+    let activeCategory = "all";
+    let activeSort = "new";
 
     const blobUrlMap = new WeakMap();
 
     const viewerScreen = document.getElementById("viewerScreen");
-    const editorScreen = document.getElementById("editorScreen");
-    const editorHeaderTitle = document.getElementById("editorHeaderTitle");
+    const appScreen = document.getElementById("appScreen");
+    const headerTitle = document.getElementById("headerTitle");
+    const editorHeaderActions = document.getElementById("editorHeaderActions");
     const vStatus = document.getElementById("vStatus");
     const vFrame = document.getElementById("vFrame");
 
+    const navHubBtn = document.getElementById("navHubBtn");
+    const navCreateBtn = document.getElementById("navCreateBtn");
+    const navMyBtn = document.getElementById("navMyBtn");
+
+    const hubSection = document.getElementById("hubSection");
+    const createSection = document.getElementById("createSection");
+    const mySection = document.getElementById("mySection");
+
+    const sortSelect = document.getElementById("sortSelect");
+    const refreshHubBtn = document.getElementById("refreshHubBtn");
+    const hubList = document.getElementById("hubList");
+
     const pageTitleInput = document.getElementById("pageTitleInput");
     const authorInput = document.getElementById("authorInput");
+    const isPublicCheck = document.getElementById("isPublicCheck");
+    const categorySelect = document.getElementById("categorySelect");
+    const descInput = document.getElementById("descInput");
+    const thumbPicker = document.getElementById("thumbPicker");
+    const clearThumbBtn = document.getElementById("clearThumbBtn");
+    const thumbStatus = document.getElementById("thumbStatus");
+
     const codeInput = document.getElementById("codeInput");
     const previewIframe = document.getElementById("previewIframe");
     const msgBox = document.getElementById("msgBox");
@@ -530,9 +948,20 @@
 
     const runCodeBtn = document.getElementById("runCodeBtn");
     const publishCodeBtn = document.getElementById("publishCodeBtn");
+    const assetKeyInput = document.getElementById("assetKeyInput");
     const filePicker = document.getElementById("filePicker");
-    const addFileBtn = document.getElementById("addFileBtn");
+    const addAssetBtn = document.getElementById("addAssetBtn");
     const fileNote = document.getElementById("fileNote");
+    const assetList = document.getElementById("assetList");
+
+    const myWorksList = document.getElementById("myWorksList");
+    const newDraftBtn = document.getElementById("newDraftBtn");
+
+    const playModal = document.getElementById("playModal");
+    const playModalTitle = document.getElementById("playModalTitle");
+    const playModalStandaloneLink = document.getElementById("playModalStandaloneLink");
+    const closePlayModalBtn = document.getElementById("closePlayModalBtn");
+    const playModalFrame = document.getElementById("playModalFrame");
 
     function setMsg(t) { msgBox.textContent = t; }
 
@@ -563,13 +992,77 @@
       return u.toString();
     }
 
-    function buildRuntimeHtml(rawHtml, roomId) {
+    function getMyWorks() {
+      try {
+        return JSON.parse(localStorage.getItem(MY_WORKS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMyWork(work) {
+      const list = getMyWorks().filter((w) => w.id !== work.id);
+      list.unshift({ ...work, savedAt: Date.now() });
+      localStorage.setItem(MY_WORKS_KEY, JSON.stringify(list.slice(0, 50)));
+    }
+
+    function getLikedIds() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(LIKED_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markLiked(id) {
+      const s = getLikedIds();
+      s.add(id);
+      localStorage.setItem(LIKED_KEY, JSON.stringify([...s]));
+    }
+
+    function buildRuntimeHtml(rawHtml, roomId, assetsObj = currentAssetsMap) {
       const safeRoom = String(roomId || "preview_sandbox").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const assetUrlsOnly = {};
+      Object.entries(assetsObj || {}).forEach(([k, v]) => {
+        if (v && v.dataUrl) assetUrlsOnly[k] = v.dataUrl;
+      });
+      const serializedAssets = JSON.stringify(assetUrlsOnly).replace(/</g, "\\u003c");
+
       const helperScript = `
 <script>
 (function(){
   const DB_URL = "https://darepro-app-default-rtdb.firebaseio.com";
   const ROOM = ${JSON.stringify(safeRoom)};
+  const ASSETS = ${serializedAssets};
+
+  window.dareproAsset = {
+    all: ASSETS,
+    url(key) {
+      return ASSETS[key] || null;
+    },
+    img(key, attrs = {}) {
+      const src = ASSETS[key];
+      if (!src) return null;
+      const el = document.createElement("img");
+      el.src = src;
+      Object.entries(attrs || {}).forEach(([k, v]) => {
+        if (k === "style" && typeof v === "object") {
+          Object.assign(el.style, v);
+        } else {
+          el.setAttribute(k, v);
+        }
+      });
+      return el;
+    },
+    play(key) {
+      const src = ASSETS[key];
+      if (!src) return null;
+      const audio = new Audio(src);
+      audio.play().catch(() => {});
+      return audio;
+    }
+  };
+
   const sdkPromise = import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js")
     .then(async ({ initializeApp, getApps }) => {
       const { getDatabase, ref, set, update, push, get, onValue, remove } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js");
@@ -652,10 +1145,25 @@
 
     function updateView() {
       const room = activePageId ? "page_" + activePageId : "preview_draft";
-      setFrameHtmlViaBlob(previewIframe, buildRuntimeHtml(codeInput.value, room));
+      setFrameHtmlViaBlob(previewIframe, buildRuntimeHtml(codeInput.value, room, currentAssetsMap));
     }
 
-    function switchTab(mode) {
+    function switchMainSection(sec) {
+      navHubBtn.classList.toggle("active", sec === "hub");
+      navCreateBtn.classList.toggle("active", sec === "create");
+      navMyBtn.classList.toggle("active", sec === "my");
+
+      hubSection.classList.toggle("hide", sec !== "hub");
+      createSection.classList.toggle("hide", sec !== "create");
+      mySection.classList.toggle("hide", sec !== "my");
+
+      editorHeaderActions.classList.toggle("hide", sec !== "create");
+
+      if (sec === "hub") loadHubItems();
+      if (sec === "my") renderMyWorks();
+    }
+
+    function switchPreviewTab(mode) {
       if (mode === "view") {
         updateView();
         showEditTab.classList.remove("active");
@@ -668,6 +1176,222 @@
         previewPanel.classList.add("hide");
         editPanel.classList.remove("hide");
       }
+    }
+
+    function renderAssetChips() {
+      const entries = Object.entries(currentAssetsMap);
+      if (!entries.length) {
+        assetList.innerHTML = "<span style='font-size:0.78rem;color:#94a3b8;'>登録済みの素材はまだありません。</span>";
+        return;
+      }
+      assetList.innerHTML = "";
+      entries.forEach(([key, info]) => {
+        const chip = document.createElement("div");
+        chip.className = "asset-chip";
+        const icon = info.type && info.type.startsWith("audio/") ? "🔊" : "🖼️";
+        const label = document.createElement("span");
+        label.textContent = `${icon} ${key}`;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.textContent = "呼び出しコピー";
+        copyBtn.addEventListener("click", () => {
+          const snippet = info.type && info.type.startsWith("audio/")
+            ? `dareproAsset.play("${key}")`
+            : `dareproAsset.img("${key}")`;
+          copyText(snippet, copyBtn, "呼び出しコピー");
+        });
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          delete currentAssetsMap[key];
+          renderAssetChips();
+          updateView();
+        });
+        chip.append(label, copyBtn, delBtn);
+        assetList.appendChild(chip);
+      });
+    }
+
+    function renderHubGrid() {
+      const filtered = hubItemsCache.filter((item) => {
+        if (activeCategory === "all") return true;
+        return (item.category || "ゲーム") === activeCategory;
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (activeSort === "likes") return (b.likes || 0) - (a.likes || 0);
+        if (activeSort === "plays") return (b.plays || 0) - (a.plays || 0);
+        const ta = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
+        const tb = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
+        return tb - ta;
+      });
+
+      if (!sorted.length) {
+        hubList.innerHTML = "<div class='status-only'>この条件の作品はまだありません。「✏️ 作る・投稿」から最初の作品を公開してみよう！</div>";
+        return;
+      }
+
+      const likedSet = getLikedIds();
+      hubList.innerHTML = "";
+
+      sorted.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "game-card";
+
+        const thumbDiv = document.createElement("div");
+        thumbDiv.className = "game-thumb";
+        if (item.thumb) {
+          const img = document.createElement("img");
+          img.src = item.thumb;
+          img.alt = item.title || "サムネイル";
+          thumbDiv.appendChild(img);
+        } else {
+          thumbDiv.textContent = "✨";
+        }
+
+        const titleEl = document.createElement("h3");
+        titleEl.className = "game-title";
+        titleEl.textContent = item.title || "無題";
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "game-meta";
+        const catBadge = document.createElement("span");
+        catBadge.className = "badge-cat";
+        catBadge.textContent = item.category || "ゲーム";
+        const authorSpan = document.createElement("span");
+        authorSpan.textContent = "👤 " + (item.author || "匿名クリエイター");
+        const playsSpan = document.createElement("span");
+        playsSpan.textContent = "▶ " + (item.plays || 0);
+        metaEl.append(catBadge, authorSpan, playsSpan);
+
+        const descEl = document.createElement("p");
+        descEl.className = "game-desc";
+        descEl.textContent = item.desc || "みんなで作って遊べる誰プロ作品です。";
+
+        const topBlock = document.createElement("div");
+        topBlock.append(thumbDiv, titleEl, metaEl, descEl);
+
+        const actions = document.createElement("div");
+        actions.className = "game-actions";
+
+        const likeBtn = document.createElement("button");
+        likeBtn.type = "button";
+        const isLiked = likedSet.has(item.id);
+        likeBtn.className = "like-btn" + (isLiked ? " liked" : "");
+        likeBtn.textContent = `❤️ ${item.likes || 0}`;
+        likeBtn.addEventListener("click", async () => {
+          if (likedSet.has(item.id)) return;
+          markLiked(item.id);
+          likedSet.add(item.id);
+          item.likes = (item.likes || 0) + 1;
+          likeBtn.classList.add("liked");
+          likeBtn.textContent = `❤️ ${item.likes}`;
+          try {
+            await updateDoc(doc(db, COL, item.id), { likes: increment(1) });
+          } catch (e) {
+            console.warn("いいね更新エラー:", e);
+          }
+        });
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "btn-run";
+        playBtn.textContent = "▶ 遊ぶ";
+        playBtn.addEventListener("click", () => openPlayModal(item));
+
+        actions.append(likeBtn, playBtn);
+        card.append(topBlock, actions);
+        hubList.appendChild(card);
+      });
+    }
+
+    async function loadHubItems() {
+      hubList.innerHTML = "<div class='status-only'>広場を読み込み中...</div>";
+      try {
+        const q = query(collection(db, COL), where("isPublic", "==", true));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && data.code) {
+            list.push({ id: d.id, ...data });
+          }
+        });
+        hubItemsCache = list;
+        renderHubGrid();
+      } catch (e) {
+        console.error(e);
+        hubList.innerHTML = "<div class='status-only'>一覧の読み込みに失敗しました。Firestoreのルールや通信を確認してください。</div>";
+      }
+    }
+
+    async function openPlayModal(item) {
+      playModalTitle.textContent = `${item.title || "無題"}（${item.author || "匿名"}）`;
+      playModalStandaloneLink.href = buildViewUrl(item.id);
+      playModal.classList.remove("hide");
+      setFrameHtmlViaBlob(playModalFrame, buildRuntimeHtml(item.code, "page_" + item.id, item.assets || {}));
+
+      item.plays = (item.plays || 0) + 1;
+      try {
+        await updateDoc(doc(db, COL, item.id), { plays: increment(1) });
+      } catch (e) {
+        console.warn("プレイ数更新エラー:", e);
+      }
+    }
+
+    closePlayModalBtn.addEventListener("click", () => {
+      playModal.classList.add("hide");
+      playModalFrame.src = "about:blank";
+    });
+
+    function renderMyWorks() {
+      const works = getMyWorks();
+      if (!works.length) {
+        myWorksList.innerHTML = "<div class='status-only'>まだこの端末に保存された作品はありません。「✏️ 作る・投稿」から公開すると自動で並びます。</div>";
+        return;
+      }
+      myWorksList.innerHTML = "";
+      works.forEach((w) => {
+        const row = document.createElement("div");
+        row.className = "my-item";
+
+        const info = document.createElement("div");
+        const t = document.createElement("div");
+        t.style.fontWeight = "800";
+        t.style.color = "#1e293b";
+        t.textContent = w.title || "無題";
+        const sub = document.createElement("div");
+        sub.style.fontSize = "0.76rem";
+        sub.style.color = "#64748b";
+        sub.style.fontWeight = "700";
+        sub.textContent = `${w.category || "ゲーム"} ・ ID: ${w.id} ・ ${w.isPublic ? "広場公開中" : "URL限定"}`;
+        info.append(t, sub);
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex";
+        btns.style.gap = "8px";
+        btns.style.flexWrap = "wrap";
+
+        const viewA = document.createElement("a");
+        viewA.className = "link-btn";
+        viewA.href = buildViewUrl(w.id);
+        viewA.target = "_blank";
+        viewA.rel = "noopener";
+        viewA.textContent = "見る用";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-pink";
+        editBtn.textContent = "✏️ 編集";
+        editBtn.addEventListener("click", () => {
+          location.href = buildEditUrl(w.id, w.editKey);
+        });
+
+        btns.append(viewA, editBtn);
+        row.append(info, btns);
+        myWorksList.appendChild(row);
+      });
     }
 
     function makeId(len = 6) {
@@ -700,10 +1424,30 @@
       setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
     }
 
-    showEditTab.addEventListener("click", () => switchTab("edit"));
-    showViewTab.addEventListener("click", () => switchTab("view"));
+    navHubBtn.addEventListener("click", () => switchMainSection("hub"));
+    navCreateBtn.addEventListener("click", () => switchMainSection("create"));
+    navMyBtn.addEventListener("click", () => switchMainSection("my"));
+
+    sortSelect.addEventListener("change", (e) => {
+      activeSort = e.target.value;
+      renderHubGrid();
+    });
+    refreshHubBtn.addEventListener("click", () => loadHubItems());
+
+    document.querySelectorAll(".tag-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".tag-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.cat;
+        renderHubGrid();
+      });
+    });
+
+    showEditTab.addEventListener("click", () => switchPreviewTab("edit"));
+    showViewTab.addEventListener("click", () => switchPreviewTab("view"));
     runCodeBtn.addEventListener("click", () => {
-      switchTab("view");
+      switchMainSection("create");
+      switchPreviewTab("view");
       setMsg("プレビューを更新しました！");
     });
 
@@ -717,38 +1461,74 @@
         const t = TPLS[b.dataset.id];
         if (!t) return;
         pageTitleInput.value = t.title;
+        categorySelect.value = t.category || "ゲーム";
+        descInput.value = t.desc || "";
         codeInput.value = t.html;
         updateView();
         setMsg("「" + t.title + "」を読み込みました。");
       });
     });
 
-    addFileBtn.addEventListener("click", () => {
-      const f = filePicker.files && filePicker.files[0];
-      if (!f) {
-        fileNote.textContent = "ファイルを選んでから「追加」を押してください。";
-        return;
-      }
+    thumbPicker.addEventListener("change", () => {
+      const f = thumbPicker.files && thumbPicker.files[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const tag = f.type.startsWith("image/")
-          ? "\n<img src=\"" + reader.result + "\" style=\"max-width:100%;\" />\n"
-          : f.type.startsWith("audio/") || /\.(m4a|mp3|wav|aac|ogg)$/i.test(f.name)
-          ? "\n<audio controls src=\"" + reader.result + "\"></audio>\n"
-          : "";
-        if (!tag) {
-          fileNote.textContent = "画像か音声ファイルを選んでください。";
-          return;
-        }
-        if (/<\/body>/i.test(codeInput.value)) {
-          codeInput.value = codeInput.value.replace(/<\/body>/i, tag + "</body>");
-        } else {
-          codeInput.value += tag;
-        }
-        updateView();
-        fileNote.textContent = "「" + f.name + "」を追加しました。";
+        currentThumbDataUrl = reader.result;
+        thumbStatus.textContent = `設定中: ${f.name}`;
       };
       reader.readAsDataURL(f);
+    });
+
+    clearThumbBtn.addEventListener("click", () => {
+      currentThumbDataUrl = "";
+      thumbPicker.value = "";
+      thumbStatus.textContent = "未設定";
+    });
+
+    addAssetBtn.addEventListener("click", () => {
+      const f = filePicker.files && filePicker.files[0];
+      if (!f) {
+        fileNote.textContent = "ファイルを選んでから「スロット登録」を押してください。";
+        return;
+      }
+      const rawKey = (assetKeyInput.value || f.name.replace(/\.[^.]+$/, ""))
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+      const key = rawKey || "asset_" + (Object.keys(currentAssetsMap).length + 1);
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentAssetsMap[key] = {
+          name: f.name,
+          type: f.type,
+          dataUrl: reader.result
+        };
+        renderAssetChips();
+        updateView();
+        fileNote.textContent = `「${f.name}」を素材名「${key}」として登録しました。`;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    newDraftBtn.addEventListener("click", () => {
+      activePageId = null;
+      activeEditKey = null;
+      isOwnerEditing = false;
+      currentThumbDataUrl = "";
+      currentAssetsMap = {};
+      thumbStatus.textContent = "未設定";
+      headerTitle.textContent = "✨ 誰プロ";
+      publishCodeBtn.textContent = "🚀 公開する";
+      shareBox.classList.remove("show");
+      pageTitleInput.value = TPLS.card.title;
+      descInput.value = TPLS.card.desc;
+      codeInput.value = TPLS.card.html;
+      renderAssetChips();
+      updateView();
+      switchMainSection("create");
+      switchPreviewTab("edit");
+      setMsg("新しい作品の作成画面を開きました。");
     });
 
     publishCodeBtn.addEventListener("click", async () => {
@@ -763,6 +1543,9 @@
       try {
         const title = pageTitleInput.value.trim() || "無題";
         const author = authorInput.value.trim();
+        const isPublic = !!isPublicCheck.checked;
+        const category = categorySelect.value || "ゲーム";
+        const desc = descInput.value.trim();
 
         let id = activePageId;
         let key = activeEditKey;
@@ -772,10 +1555,20 @@
           key = makeEditKey(14);
         }
 
+        const assetUrlsOnly = {};
+        Object.entries(currentAssetsMap).forEach(([k, v]) => {
+          if (v && v.dataUrl) assetUrlsOnly[k] = v.dataUrl;
+        });
+
         await setDoc(doc(db, COL, id), {
           title,
           author,
           code,
+          isPublic,
+          category,
+          desc,
+          thumb: currentThumbDataUrl || "",
+          assets: assetUrlsOnly,
           editKey: key,
           updatedAt: serverTimestamp()
         }, { merge: true });
@@ -783,9 +1576,11 @@
         activePageId = id;
         activeEditKey = key;
         isOwnerEditing = true;
-        editorHeaderTitle.textContent = "誰プロ（自分のページを修正中）";
+        headerTitle.textContent = "誰プロ（自分のページを修正中）";
         publishCodeBtn.textContent = "💾 上書き保存";
         updateView();
+
+        saveMyWork({ id, editKey: key, title, category, isPublic });
 
         const vUrl = buildViewUrl(id);
         const eUrl = buildEditUrl(id, key);
@@ -794,17 +1589,15 @@
         editUrlInput.value = eUrl;
         shareBox.classList.add("show");
 
-        setMsg("保存しました！同じ「見る用URL」のまま中身が更新されます。");
+        setMsg(isPublic
+          ? "保存して「みんなの広場」に公開しました！"
+          : "保存しました！同じ「見る用URL」のまま中身が更新されます。");
       } catch (e) {
         console.error(e);
         setMsg("保存に失敗しました。Firestoreの設定を確認してください。");
       } finally {
         publishCodeBtn.disabled = false;
-        if (!isOwnerEditing) {
-          publishCodeBtn.textContent = "🚀 公開する";
-        } else {
-          publishCodeBtn.textContent = "💾 上書き保存";
-        }
+        publishCodeBtn.textContent = isOwnerEditing ? "💾 上書き保存" : "🚀 公開する";
       }
     });
 
@@ -814,7 +1607,7 @@
     function showStandaloneError(message) {
       document.body.classList.add("standalone-view");
       viewerScreen.classList.remove("hide");
-      editorScreen.classList.add("hide");
+      appScreen.classList.add("hide");
       vFrame.classList.add("hide");
       vStatus.classList.remove("hide");
       vStatus.textContent = message;
@@ -823,18 +1616,21 @@
     async function showStandalonePage(pageId, data) {
       document.body.classList.add("standalone-view");
       viewerScreen.classList.remove("hide");
-      editorScreen.classList.add("hide");
+      appScreen.classList.add("hide");
       vStatus.classList.add("hide");
       vFrame.classList.remove("hide");
       document.title = data.title || "無題";
-      setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId));
+      setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId, data.assets || {}));
+      try {
+        await updateDoc(doc(db, COL, pageId), { plays: increment(1) });
+      } catch {}
     }
 
     async function init() {
       if (pid) {
         document.body.classList.add("standalone-view");
         viewerScreen.classList.remove("hide");
-        editorScreen.classList.add("hide");
+        appScreen.classList.add("hide");
         vStatus.classList.remove("hide");
         vStatus.textContent = "読み込み中...";
 
@@ -850,17 +1646,41 @@
           if (editKeyParam && d.editKey && editKeyParam === d.editKey) {
             document.body.classList.remove("standalone-view");
             viewerScreen.classList.add("hide");
-            editorScreen.classList.remove("hide");
+            appScreen.classList.remove("hide");
+
             activePageId = pid;
             activeEditKey = d.editKey;
             isOwnerEditing = true;
-            editorHeaderTitle.textContent = "誰プロ（自分のページを修正中）";
+            headerTitle.textContent = "誰プロ（自分のページを修正中）";
             publishCodeBtn.textContent = "💾 上書き保存";
 
             pageTitleInput.value = d.title || "無題";
             authorInput.value = d.author || "";
+            isPublicCheck.checked = d.isPublic !== false;
+            categorySelect.value = d.category || "ゲーム";
+            descInput.value = d.desc || "";
             codeInput.value = d.code;
+            currentThumbDataUrl = d.thumb || "";
+            thumbStatus.textContent = currentThumbDataUrl ? "設定済み" : "未設定";
+
+            currentAssetsMap = {};
+            Object.entries(d.assets || {}).forEach(([k, dataUrl]) => {
+              currentAssetsMap[k] = {
+                name: k,
+                type: String(dataUrl).startsWith("data:audio/") ? "audio/mpeg" : "image/png",
+                dataUrl
+              };
+            });
+            renderAssetChips();
             updateView();
+
+            saveMyWork({
+              id: pid,
+              editKey: d.editKey,
+              title: d.title || "無題",
+              category: d.category || "ゲーム",
+              isPublic: d.isPublic !== false
+            });
 
             const vUrl = buildViewUrl(pid);
             const eUrl = buildEditUrl(pid, d.editKey);
@@ -868,7 +1688,9 @@
             openViewLink.href = vUrl;
             editUrlInput.value = eUrl;
             shareBox.classList.add("show");
-            setMsg("自分のページを読み込みました！コードを直して「💾 上書き保存」を押すと公開ページに反映されます。");
+
+            switchMainSection("create");
+            setMsg("自分のページを読み込みました！修正して「💾 上書き保存」を押すと反映されます。");
             return;
           }
 
@@ -882,11 +1704,14 @@
       }
 
       document.body.classList.remove("standalone-view");
-      editorScreen.classList.remove("hide");
+      appScreen.classList.remove("hide");
       viewerScreen.classList.add("hide");
       pageTitleInput.value = TPLS.card.title;
+      descInput.value = TPLS.card.desc;
       codeInput.value = TPLS.card.html;
+      renderAssetChips();
       updateView();
+      switchMainSection("hub");
     }
 
     init();
