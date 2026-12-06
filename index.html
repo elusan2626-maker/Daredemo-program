@@ -140,7 +140,6 @@
       box-shadow: 0 8px 24px rgba(148, 163, 184, 0.14);
     }
 
-    /* トップ3タブ（広場 / 作る / マイ作品） */
     .main-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -154,7 +153,6 @@
       box-shadow: 0 3px 0 #9d174d;
     }
 
-    /* 広場（ストア） */
     .hub-controls {
       display: flex;
       flex-direction: column;
@@ -291,7 +289,6 @@
       box-shadow: 0 2px 0 #e11d48;
     }
 
-    /* マイ作品リスト & アクセス解析バッジ */
     .my-item {
       border: 2px solid #fbcfe8;
       border-radius: 18px;
@@ -495,6 +492,16 @@
       padding: 10px 12px;
       margin-top: 8px;
     }
+    .catbox-guide {
+      background: #ffffff;
+      border: 1px dashed #fca5a5;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 6px 0 8px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: #7f1d1d;
+    }
     .media-flex {
       display: flex;
       gap: 8px;
@@ -593,7 +600,6 @@
       color: #334155;
     }
 
-    /* 広場プレイヤーモーダル */
     .play-modal {
       position: fixed;
       inset: 0;
@@ -629,7 +635,6 @@
       border-radius: 0 0 16px 16px;
     }
 
-    /* ショートカット追加ガイドモーダル */
     .guide-modal {
       position: fixed;
       inset: 0;
@@ -668,7 +673,6 @@
       color: #be185d;
     }
 
-    /* 独立ページ（?p=ID）でのフローティング操作ボタン（公開作品のみ表示） */
     .standalone-back-fab {
       position: fixed;
       left: 12px;
@@ -883,7 +887,7 @@
           <textarea id="codeInput" class="editor" spellcheck="false" placeholder="ここにコードを書くか、ChatGPTやGeminiで作ったコードを貼ってみてね！"></textarea>
 
           <div class="media-area">
-            <strong style="color:#9d174d;">🎨 名前付き素材スロット（画像・YouTube動画・音声を登録）</strong>
+            <strong style="color:#9d174d;">🎨 名前付き素材スロット（画像・動画・音声を登録）</strong>
 
             <!-- ① 画像・音声ファイル登録（自動軽量化付き） -->
             <div class="media-subbox">
@@ -895,12 +899,21 @@
               </div>
             </div>
 
-            <!-- ② 動画URL（YouTube限定公開 / mp4直リンク）登録 -->
+            <!-- ② 動画URL（Catboxなどのmp4直リンク）登録 -->
             <div class="media-subbox" style="background:#fef2f2; border-color:#fecaca;">
-              <div style="font-size:0.78rem; font-weight:800; color:#991b1b;">🎬 動画URLを登録（YouTubeの限定公開URL・Shorts・mp4リンクに対応・容量ゼロ）</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.78rem; font-weight:800; color:#991b1b;">🎬 動画URLを登録（.mp4直リンク専用・容量ゼロ）</span>
+                <a href="https://catbox.moe/" target="_blank" rel="noopener" class="link-btn" style="padding:4px 10px; font-size:0.74rem; border-color:#fca5a5; color:#991b1b;">🔗 Catboxで動画URLを作る</a>
+              </div>
+              <div class="catbox-guide">
+                <strong>💡 動画URLの作り方（無料・登録不要）：</strong><br />
+                ① 上の「Catboxで動画URLを作る」を<strong>Safari（翻訳オフ）</strong>で開く<br />
+                ② 動画（200MBまで）を選ぶと緑色の枠に <code>https://files.catbox.moe/〇〇.mp4</code> が出るのでタップしてコピー<br />
+                ③ 下の欄に名前とURLを貼って「動画を登録」を押す（※YouTubeリンクは制限により再生できません）
+              </div>
               <div class="media-flex">
-                <input id="videoKeyInput" class="input-box" type="text" placeholder="素材名（例: サンセットデート）" style="width:100%; padding:8px 11px; font-size:0.84rem;" />
-                <input id="videoUrlInput" class="input-box" type="url" placeholder="https://youtu.be/... または https://..." style="flex:1; min-width:180px; padding:8px 11px; font-size:0.84rem;" />
+                <input id="videoKeyInput" class="input-box" type="text" placeholder="素材名（例: オープニング動画）" style="width:100%; padding:8px 11px; font-size:0.84rem;" />
+                <input id="videoUrlInput" class="input-box" type="url" placeholder="https://files.catbox.moe/xxxxx.mp4" style="flex:1; min-width:180px; padding:8px 11px; font-size:0.84rem;" />
                 <button id="addVideoUrlBtn" type="button" class="btn-yt">動画を登録</button>
               </div>
             </div>
@@ -1021,7 +1034,6 @@
       deferredInstallPrompt = e;
     });
 
-    // 日本語を含む安全な素材名サニタイズ（引用符や制御文字のみ除去）
     function sanitizeAssetKey(raw, fallback) {
       const cleaned = String(raw || "")
         .trim()
@@ -1030,7 +1042,6 @@
       return cleaned || fallback;
     }
 
-    // 画像を自動リサイズ・圧縮してFirestore 1MB上限を超えないようにするユーティリティ
     function compressImageFile(file, maxEdge = 1024, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1208,7 +1219,7 @@
       assetDemo: {
         title: "画像・動画スロット配置サンプル",
         category: "ゲーム",
-        desc: "登録した画像（hero）やYouTube動画（movie）をコードから呼び出すサンプルです。",
+        desc: "登録した画像（hero）やmp4動画（movie）をコードから呼び出すサンプルです。",
         html: `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1222,7 +1233,7 @@
 </head>
 <body>
   <h1>🎬 画像・動画スロットサンプル</h1>
-  <p>編集画面で「hero」画像や「movie」動画URLを登録してボタンを押してみてね！</p>
+  <p>編集画面で「hero」画像や「movie」mp4動画URLを登録してボタンを押してみてね！</p>
   <div id="stage"></div>
   <button onclick="showHero()">🖼️ 画像「hero」表示</button>
   <button onclick="showMovie()" style="background:#ef4444;">🎬 動画「movie」再生</button>
@@ -1236,7 +1247,7 @@
       else box.innerHTML = "<p style='color:#9d174d;font-weight:bold;'>※まだ「hero」画像が登録されていません</p>";
     }
     function showMovie() {
-      const el = dareproAsset.video("movie", { autoplay: true, muted: true, style: "width:100%;aspect-ratio:16/9;border-radius:16px;border:0;" });
+      const el = dareproAsset.video("movie", { autoplay: true, muted: true, style: "width:100%;border-radius:16px;" });
       const box = document.getElementById("stage");
       box.innerHTML = "";
       if (el) box.appendChild(el);
@@ -1261,9 +1272,9 @@
 - \`dareproDB.roomId\` ：この作品専用の部屋ID
 
 【2. 登録した画像・動画・音声の呼び出し：window.dareproAsset】
-- \`dareproAsset.url("素材名")\` ：登録した画像・動画・音声のURL文字列を返す
+- \`dareproAsset.url("素材名")\` ：登録した画像・mp4動画・音声のURL文字列を返す
 - \`dareproAsset.img("素材名", { style: "..." })\` ：<img>要素を生成して返す（未登録ならnull）
-- \`dareproAsset.video("素材名", { autoplay: true, muted: true, style: "..." })\` ：登録したYouTube動画（iframe）またはmp4動画（video要素）を生成して返す（未登録ならnull）
+- \`dareproAsset.video("素材名", { autoplay: true, muted: true, style: "..." })\` ：登録したmp4動画の<video>要素を生成して返す（未登録ならnull）
 - \`dareproAsset.play("素材名")\` ：登録した音声を再生する
 
 スマホの縦画面でも押しやすいボタン・レイアウトにしてください。`;
@@ -1537,19 +1548,6 @@
   const ROOM = ${JSON.stringify(safeRoom)};
   const ASSETS = ${serializedAssets};
 
-  function extractYouTubeId(url) {
-    if (!url || typeof url !== "string") return null;
-    const patterns = [
-      /(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/shorts\\/)([a-zA-Z0-9_-]{11})/,
-      /[?&]v=([a-zA-Z0-9_-]{11})/
-    ];
-    for (const p of patterns) {
-      const m = url.match(p);
-      if (m && m[1]) return m[1];
-    }
-    return null;
-  }
-
   window.dareproAsset = {
     all: ASSETS,
     url(key) {
@@ -1572,32 +1570,15 @@
     video(key, opts = {}) {
       const src = ASSETS[key];
       if (!src) return null;
-      const ytId = extractYouTubeId(src);
-      let el;
-      if (ytId) {
-        el = document.createElement("iframe");
-        const params = new URLSearchParams({
-          rel: "0",
-          modestbranding: "1",
-          playsinline: "1",
-          autoplay: opts.autoplay ? "1" : "0",
-          mute: opts.muted ? "1" : "0",
-          loop: opts.loop ? "1" : "0"
-        });
-        if (opts.loop) params.set("playlist", ytId);
-        el.src = "https://www.youtube.com/embed/" + ytId + "?" + params.toString();
-        el.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
-        el.setAttribute("allowfullscreen", "true");
-        el.style.border = "0";
-      } else {
-        el = document.createElement("video");
-        el.src = src;
-        el.playsInline = true;
-        if (opts.autoplay) el.autoplay = true;
-        if (opts.muted) el.muted = true;
-        if (opts.loop) el.loop = true;
-        if (opts.controls !== false) el.controls = true;
-      }
+      const el = document.createElement("video");
+      el.src = src;
+      el.playsInline = true;
+      el.setAttribute("playsinline", "");
+      el.setAttribute("webkit-playsinline", "");
+      if (opts.autoplay) el.autoplay = true;
+      if (opts.muted) el.muted = true;
+      if (opts.loop) el.loop = true;
+      if (opts.controls !== false) el.controls = true;
       if (opts.style) {
         if (typeof opts.style === "string") el.style.cssText += ";" + opts.style;
         else if (typeof opts.style === "object") Object.assign(el.style, opts.style);
@@ -2114,7 +2095,6 @@
       });
     });
 
-    // サムネイル自動圧縮（最大512px）
     thumbPicker.addEventListener("change", async () => {
       const f = thumbPicker.files && thumbPicker.files[0];
       if (!f) return;
@@ -2134,7 +2114,6 @@
       thumbStatus.textContent = "未設定";
     });
 
-    // 画像・音声ファイル登録（日本語素材名に対応＆画像は自動圧縮）
     addAssetBtn.addEventListener("click", async () => {
       const f = filePicker.files && filePicker.files[0];
       if (!f) {
@@ -2180,11 +2159,14 @@
       reader.readAsDataURL(f);
     });
 
-    // 動画URL（YouTube / mp4）登録（日本語素材名にそのまま対応）
     addVideoUrlBtn.addEventListener("click", () => {
       const url = videoUrlInput.value.trim();
       if (!url || !/^https?:\/\//i.test(url)) {
         fileNote.textContent = "有効な動画URL（https://...）を入力してください。";
+        return;
+      }
+      if (/youtu\.be|youtube\.com/i.test(url)) {
+        fileNote.textContent = "※YouTubeのURLは埋め込み制限により再生できないため、Catbox（catbox.moe）で発行した .mp4 のURLを貼ってください。";
         return;
       }
       const fallbackKey = "動画_" + (Object.keys(currentAssetsMap).length + 1);
