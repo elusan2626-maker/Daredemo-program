@@ -519,16 +519,21 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
     }
     .asset-chip.video-chip {
       background: #fef2f2;
       border-color: #fca5a5;
       color: #991b1b;
     }
+    .asset-chip span {
+      word-break: break-all;
+    }
     .asset-chip button {
       padding: 3px 8px;
       font-size: 0.72rem;
       box-shadow: none;
+      flex-shrink: 0;
     }
     iframe.stage {
       width: 100%;
@@ -884,7 +889,7 @@
             <div class="media-subbox">
               <div style="font-size:0.78rem; font-weight:800; color:#831843;">📁 画像・音声ファイルを登録（画像は自動軽量化されるので複数OK）</div>
               <div class="media-flex">
-                <input id="assetKeyInput" class="input-box" type="text" placeholder="素材名（例: hero, bgm）" style="max-width:180px; padding:8px 11px; font-size:0.84rem;" />
+                <input id="assetKeyInput" class="input-box" type="text" placeholder="素材名（例: hero, キャラ1）" style="max-width:210px; padding:8px 11px; font-size:0.84rem;" />
                 <input id="filePicker" type="file" accept="image/*,audio/*,.m4a,.mp3,.wav,.aac,.ogg" />
                 <button id="addAssetBtn" type="button" class="btn-pink">画像/音を登録</button>
               </div>
@@ -894,8 +899,8 @@
             <div class="media-subbox" style="background:#fef2f2; border-color:#fecaca;">
               <div style="font-size:0.78rem; font-weight:800; color:#991b1b;">🎬 動画URLを登録（YouTubeの限定公開URL・Shorts・mp4リンクに対応・容量ゼロ）</div>
               <div class="media-flex">
-                <input id="videoKeyInput" class="input-box" type="text" placeholder="素材名（例: intro_movie）" style="max-width:180px; padding:8px 11px; font-size:0.84rem;" />
-                <input id="videoUrlInput" class="input-box" type="url" placeholder="https://youtu.be/... または https://..." style="flex:1; min-width:200px; padding:8px 11px; font-size:0.84rem;" />
+                <input id="videoKeyInput" class="input-box" type="text" placeholder="素材名（例: サンセットデート）" style="width:100%; padding:8px 11px; font-size:0.84rem;" />
+                <input id="videoUrlInput" class="input-box" type="url" placeholder="https://youtu.be/... または https://..." style="flex:1; min-width:180px; padding:8px 11px; font-size:0.84rem;" />
                 <button id="addVideoUrlBtn" type="button" class="btn-yt">動画を登録</button>
               </div>
             </div>
@@ -1015,6 +1020,15 @@
       e.preventDefault();
       deferredInstallPrompt = e;
     });
+
+    // 日本語を含む安全な素材名サニタイズ（引用符や制御文字のみ除去）
+    function sanitizeAssetKey(raw, fallback) {
+      const cleaned = String(raw || "")
+        .trim()
+        .replace(/["'`\\<>\r\n\t]/g, "")
+        .slice(0, 40);
+      return cleaned || fallback;
+    }
 
     // 画像を自動リサイズ・圧縮してFirestore 1MB上限を超えないようにするユーティリティ
     function compressImageFile(file, maxEdge = 1024, quality = 0.82) {
@@ -1742,11 +1756,12 @@
         copyBtn.type = "button";
         copyBtn.textContent = "呼び出しコピー";
         copyBtn.addEventListener("click", () => {
+          const safeArg = JSON.stringify(key);
           const snippet = isVid
-            ? `dareproAsset.video("${key}", { autoplay: true, muted: true })`
+            ? `dareproAsset.video(${safeArg}, { autoplay: true, muted: true })`
             : isAud
-            ? `dareproAsset.play("${key}")`
-            : `dareproAsset.img("${key}")`;
+            ? `dareproAsset.play(${safeArg})`
+            : `dareproAsset.img(${safeArg})`;
           copyText(snippet, copyBtn, "呼び出しコピー");
         });
 
@@ -2119,17 +2134,16 @@
       thumbStatus.textContent = "未設定";
     });
 
-    // 画像・音声ファイル登録（画像は自動圧縮）
+    // 画像・音声ファイル登録（日本語素材名に対応＆画像は自動圧縮）
     addAssetBtn.addEventListener("click", async () => {
       const f = filePicker.files && filePicker.files[0];
       if (!f) {
         fileNote.textContent = "ファイルを選んでから「画像/音を登録」を押してください。";
         return;
       }
-      const rawKey = (assetKeyInput.value || f.name.replace(/\.[^.]+$/, ""))
-        .trim()
-        .replace(/[^a-zA-Z0-9_-]/g, "_");
-      const key = rawKey || "asset_" + (Object.keys(currentAssetsMap).length + 1);
+      const fallbackKey = "素材_" + (Object.keys(currentAssetsMap).length + 1);
+      const baseName = assetKeyInput.value.trim() || f.name.replace(/\.[^.]+$/, "");
+      const key = sanitizeAssetKey(baseName, fallbackKey);
 
       if (f.type && f.type.startsWith("image/")) {
         fileNote.textContent = "画像を軽量化しています...";
@@ -2140,6 +2154,7 @@
             type: f.type,
             dataUrl: compressed
           };
+          assetKeyInput.value = "";
           renderAssetChips();
           updateView();
           const kb = Math.round((compressed.length * 0.75) / 1024);
@@ -2157,6 +2172,7 @@
           type: f.type,
           dataUrl: reader.result
         };
+        assetKeyInput.value = "";
         renderAssetChips();
         updateView();
         fileNote.textContent = `「${f.name}」を素材名「${key}」として登録しました。`;
@@ -2164,27 +2180,26 @@
       reader.readAsDataURL(f);
     });
 
-    // 動画URL（YouTube / mp4）登録
+    // 動画URL（YouTube / mp4）登録（日本語素材名にそのまま対応）
     addVideoUrlBtn.addEventListener("click", () => {
       const url = videoUrlInput.value.trim();
       if (!url || !/^https?:\/\//i.test(url)) {
         fileNote.textContent = "有効な動画URL（https://...）を入力してください。";
         return;
       }
-      const rawKey = (videoKeyInput.value || "movie_" + (Object.keys(currentAssetsMap).length + 1))
-        .trim()
-        .replace(/[^a-zA-Z0-9_-]/g, "_");
-      const key = rawKey || "movie";
+      const fallbackKey = "動画_" + (Object.keys(currentAssetsMap).length + 1);
+      const key = sanitizeAssetKey(videoKeyInput.value, fallbackKey);
 
       currentAssetsMap[key] = {
         name: key,
         type: "video/url",
         dataUrl: url
       };
+      videoKeyInput.value = "";
       videoUrlInput.value = "";
       renderAssetChips();
       updateView();
-      fileNote.textContent = `動画URLを素材名「${key}」として登録しました！コード内で dareproAsset.video("${key}") で呼べます。`;
+      fileNote.textContent = `動画URLを素材名「${key}」として登録しました！コード内で dareproAsset.video(${JSON.stringify(key)}) で呼べます。`;
     });
 
     newDraftBtn.addEventListener("click", () => {
