@@ -737,7 +737,7 @@
     <iframe
       id="vFrame"
       class="viewer-full hide"
-      allow="microphone; camera; autoplay; fullscreen"
+      allow="microphone; camera; autoplay; fullscreen; clipboard-write"
     ></iframe>
     <a id="standaloneBackBtn" class="standalone-back-fab hide" href="./">🏠 誰プロ広場へ</a>
     <button id="standaloneShortcutBtn" type="button" class="standalone-shortcut-fab hide">📲 ホームに追加</button>
@@ -929,7 +929,7 @@
           <iframe
             id="previewIframe"
             class="stage"
-            allow="microphone; camera; autoplay; fullscreen"
+            allow="microphone; camera; autoplay; fullscreen; clipboard-write"
             sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
           ></iframe>
         </div>
@@ -962,7 +962,7 @@
         <button id="closePlayModalBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">✕ 閉じる</button>
       </div>
     </div>
-    <iframe id="playModalFrame" class="play-modal-frame" allow="microphone; camera; autoplay; fullscreen"></iframe>
+    <iframe id="playModalFrame" class="play-modal-frame" allow="microphone; camera; autoplay; fullscreen; clipboard-write"></iframe>
   </div>
 
   <!-- スマホのホーム画面ショートカット追加ガイドモーダル -->
@@ -1544,6 +1544,16 @@
       const helperScript = `
 <script>
 (function(){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    const origWriteText = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = async function(text) {
+      try {
+        window.parent.postMessage({ type: "darepro_copy", text: String(text) }, "*");
+      } catch (_) {}
+      return origWriteText(text);
+    };
+  }
+
   const DB_URL = "https://darepro-app-default-rtdb.firebaseio.com";
   const ROOM = ${JSON.stringify(safeRoom)};
   const ASSETS = ${serializedAssets};
@@ -2034,21 +2044,34 @@
       return s;
     }
 
-    async function copyText(text, btn, defaultLabel) {
+    async function writeClipboardFallback(text) {
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
       } catch {
         const temp = document.createElement("textarea");
         temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
         document.body.appendChild(temp);
         temp.select();
         document.execCommand("copy");
         document.body.removeChild(temp);
       }
+    }
+
+    async function copyText(text, btn, defaultLabel) {
+      if (!text) return;
+      await writeClipboardFallback(text);
       btn.textContent = "コピー済";
       setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
     }
+
+    window.addEventListener("message", async (e) => {
+      if (e.data && e.data.type === "darepro_copy" && typeof e.data.text === "string") {
+        await writeClipboardFallback(e.data.text);
+      }
+    });
 
     navHubBtn.addEventListener("click", () => switchMainSection("hub"));
     navCreateBtn.addEventListener("click", () => switchMainSection("create"));
