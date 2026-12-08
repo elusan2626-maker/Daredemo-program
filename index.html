@@ -121,10 +121,20 @@
       border-color: #fde047;
       color: #854d0e;
       box-shadow: 0 2px 0 #facc15;
-      padding: 7px 11px;
-      font-size: 0.78rem;
+      padding: 6px 10px;
+      font-size: 0.76rem;
     }
     .btn-shortcut:hover { background: #fef9c3; }
+
+    .btn-share-link {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      box-shadow: 0 2px 0 #60a5fa;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+    .btn-share-link:hover { background: #dbeafe; }
 
     .wrap {
       max-width: 1120px;
@@ -198,7 +208,7 @@
     }
     .hub-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 12px;
     }
     .game-card {
@@ -268,15 +278,15 @@
     }
     .game-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       justify-content: space-between;
       margin-top: 4px;
       flex-wrap: wrap;
     }
     .like-btn {
-      padding: 7px 11px;
-      font-size: 0.8rem;
+      padding: 6px 9px;
+      font-size: 0.76rem;
       background: #fff1f2;
       border-color: #fecdd3;
       color: #be123c;
@@ -287,6 +297,10 @@
       border-color: #f43f5e;
       color: #ffffff;
       box-shadow: 0 2px 0 #e11d48;
+    }
+    .card-play-btn {
+      padding: 6px 12px;
+      font-size: 0.78rem;
     }
 
     .my-item {
@@ -612,16 +626,16 @@
     .play-modal-bar {
       background: #ffffff;
       border-radius: 16px 16px 0 0;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 2px solid #fbcfe8;
     }
     .play-modal-title {
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: #1e293b;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -692,15 +706,31 @@
       align-items: center;
       gap: 4px;
     }
-    .standalone-shortcut-fab {
+    .standalone-right-fabs {
       position: fixed;
       right: 12px;
       bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 40;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .standalone-shortcut-fab {
       background: rgba(255, 255, 255, 0.9);
       border: 2px solid #facc15;
       color: #854d0e;
-      padding: 6px 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(6px);
+    }
+    .standalone-copy-fab {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #60a5fa;
+      color: #1d4ed8;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 800;
@@ -740,7 +770,10 @@
       allow="microphone; camera; autoplay; fullscreen; clipboard-write"
     ></iframe>
     <a id="standaloneBackBtn" class="standalone-back-fab hide" href="./">🏠 誰プロ広場へ</a>
-    <button id="standaloneShortcutBtn" type="button" class="standalone-shortcut-fab hide">📲 ホームに追加</button>
+    <div id="standaloneRightFabs" class="standalone-right-fabs hide">
+      <button id="standaloneCopyBtn" type="button" class="standalone-copy-fab">🔗 URLコピー</button>
+      <button id="standaloneShortcutBtn" type="button" class="standalone-shortcut-fab">📲 ホーム追加</button>
+    </div>
   </div>
 
   <div id="appScreen" class="hide">
@@ -956,10 +989,11 @@
   <div id="playModal" class="play-modal hide">
     <div class="play-modal-bar">
       <div id="playModalTitle" class="play-modal-title">作品名</div>
-      <div style="display:flex; gap:6px; flex-shrink:0; align-items:center;">
+      <div style="display:flex; gap:5px; flex-shrink:0; align-items:center;">
+        <button id="playModalCopyBtn" type="button" class="btn-share-link">🔗 URLコピー</button>
         <button id="playModalShortcutBtn" type="button" class="btn-shortcut">📲 ホーム追加</button>
-        <a id="playModalStandaloneLink" class="link-btn" target="_blank" rel="noopener" style="padding:6px 11px; font-size:0.78rem;">別タブ</a>
-        <button id="closePlayModalBtn" type="button" style="padding:6px 12px; font-size:0.78rem;">✕ 閉じる</button>
+        <a id="playModalStandaloneLink" class="link-btn" target="_blank" rel="noopener" style="padding:6px 10px; font-size:0.76rem;">別タブ</a>
+        <button id="closePlayModalBtn" type="button" style="padding:6px 10px; font-size:0.76rem;">✕</button>
       </div>
     </div>
     <iframe id="playModalFrame" class="play-modal-frame" allow="microphone; camera; autoplay; fullscreen; clipboard-write"></iframe>
@@ -1306,6 +1340,8 @@
     const vStatus = document.getElementById("vStatus");
     const vFrame = document.getElementById("vFrame");
     const standaloneBackBtn = document.getElementById("standaloneBackBtn");
+    const standaloneRightFabs = document.getElementById("standaloneRightFabs");
+    const standaloneCopyBtn = document.getElementById("standaloneCopyBtn");
     const standaloneShortcutBtn = document.getElementById("standaloneShortcutBtn");
 
     const navHubBtn = document.getElementById("navHubBtn");
@@ -1370,6 +1406,7 @@
 
     const playModal = document.getElementById("playModal");
     const playModalTitle = document.getElementById("playModalTitle");
+    const playModalCopyBtn = document.getElementById("playModalCopyBtn");
     const playModalShortcutBtn = document.getElementById("playModalShortcutBtn");
     const playModalStandaloneLink = document.getElementById("playModalStandaloneLink");
     const closePlayModalBtn = document.getElementById("closePlayModalBtn");
@@ -1850,6 +1887,16 @@
           }
         });
 
+        const shareLinkBtn = document.createElement("button");
+        shareLinkBtn.type = "button";
+        shareLinkBtn.className = "btn-share-link";
+        shareLinkBtn.textContent = "🔗 URLコピー";
+        shareLinkBtn.addEventListener("click", () => {
+          const shareUrl = buildViewUrl(item.id);
+          copyText(shareUrl, shareLinkBtn, "🔗 URLコピー");
+          setMsg(`「${item.title || "無題"}」の共有URLをコピーしました！友だちに送れます。`);
+        });
+
         const shortcutBtn = document.createElement("button");
         shortcutBtn.type = "button";
         shortcutBtn.className = "btn-shortcut";
@@ -1858,11 +1905,11 @@
 
         const playBtn = document.createElement("button");
         playBtn.type = "button";
-        playBtn.className = "btn-run";
+        playBtn.className = "btn-run card-play-btn";
         playBtn.textContent = "▶ 遊ぶ";
         playBtn.addEventListener("click", () => openPlayModal(item));
 
-        actions.append(likeBtn, shortcutBtn, playBtn);
+        actions.append(likeBtn, shareLinkBtn, shortcutBtn, playBtn);
         card.append(topBlock, actions);
         hubList.appendChild(card);
       });
@@ -1902,6 +1949,11 @@
         console.warn("プレイ数更新エラー:", e);
       }
     }
+
+    playModalCopyBtn.addEventListener("click", () => {
+      if (!currentModalItem?.id) return;
+      copyText(buildViewUrl(currentModalItem.id), playModalCopyBtn, "🔗 URLコピー");
+    });
 
     playModalShortcutBtn.addEventListener("click", () => {
       if (currentModalItem) openShortcutGuide(currentModalItem, false);
@@ -1982,6 +2034,14 @@
         btns.style.gap = "6px";
         btns.style.flexWrap = "wrap";
 
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-share-link";
+        copyBtn.textContent = "🔗 URLコピー";
+        copyBtn.addEventListener("click", () => {
+          copyText(buildViewUrl(w.id), copyBtn, "🔗 URLコピー");
+        });
+
         const viewA = document.createElement("a");
         viewA.className = "link-btn";
         viewA.href = buildViewUrl(w.id);
@@ -2003,7 +2063,7 @@
           location.href = buildEditUrl(w.id, w.editKey);
         });
 
-        btns.append(viewA, scBtn, editBtn);
+        btns.append(copyBtn, viewA, scBtn, editBtn);
         top.append(info, btns);
 
         const statsBar = document.createElement("div");
@@ -2063,7 +2123,7 @@
     async function copyText(text, btn, defaultLabel) {
       if (!text) return;
       await writeClipboardFallback(text);
-      btn.textContent = "コピー済";
+      btn.textContent = "✅ コピー済";
       setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
     }
 
@@ -2306,6 +2366,12 @@
     copyViewBtn.addEventListener("click", () => copyText(viewUrlInput.value, copyViewBtn, "コピー"));
     copyEditBtn.addEventListener("click", () => copyText(editUrlInput.value, copyEditBtn, "コピー"));
 
+    standaloneCopyBtn.addEventListener("click", () => {
+      if (currentStandaloneItem?.id) {
+        copyText(buildViewUrl(currentStandaloneItem.id), standaloneCopyBtn, "🔗 URLコピー");
+      }
+    });
+
     standaloneShortcutBtn.addEventListener("click", () => {
       if (currentStandaloneItem && currentStandaloneItem.isPublic === true) {
         recordShortcutMetric(currentStandaloneItem.id);
@@ -2350,6 +2416,7 @@
       if (isPublic) {
         standaloneBackBtn.href = buildHubUrl();
         standaloneBackBtn.classList.remove("hide");
+        standaloneRightFabs.classList.remove("hide");
         if (!isAlreadyInstalled) {
           standaloneShortcutBtn.classList.remove("hide");
         } else {
@@ -2357,7 +2424,7 @@
         }
       } else {
         standaloneBackBtn.classList.add("hide");
-        standaloneShortcutBtn.classList.add("hide");
+        standaloneRightFabs.classList.add("hide");
       }
 
       setFrameHtmlViaBlob(vFrame, buildRuntimeHtml(data.code, "page_" + pageId, data.assets || {}));
