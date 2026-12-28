@@ -2148,6 +2148,31 @@
       if (e.data && e.data.type === "darepro_copy" && typeof e.data.text === "string") {
         await writeClipboardFallback(e.data.text);
       }
+      if (e.data && e.data.type === "darepro_get_location") {
+        const reply = (payload) => {
+          if (e.source && typeof e.source.postMessage === "function") {
+            e.source.postMessage({ type: "darepro_location_result", ...payload }, "*");
+          }
+        };
+        if (!navigator.geolocation) {
+          reply({ ok: false, error: "このブラウザは位置情報に対応していません。" });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            reply({
+              ok: true,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy
+            });
+          },
+          (err) => {
+            reply({ ok: false, code: err.code, error: err.message });
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      }
     });
 
     navHubBtn.addEventListener("click", () => switchMainSection("hub"));
