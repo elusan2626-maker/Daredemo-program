@@ -1456,10 +1456,8 @@
         URL.revokeObjectURL(prevUrl);
         blobUrlMap.delete(iframeEl);
       }
-      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      blobUrlMap.set(iframeEl, url);
-      iframeEl.src = url;
+      iframeEl.removeAttribute("src");
+      iframeEl.srcdoc = htmlString;
     }
 
     function buildHubUrl() {
